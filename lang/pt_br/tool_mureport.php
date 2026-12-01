@@ -1,0 +1,203 @@
+<?php
+// This file is part of MuTMS suite of plugins for Moodle™ LMS.
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+// phpcs:disable moodle.Files.BoilerplateComment.CommentEndedTooSoon
+
+/**
+ * Strings for component tool_mureport, language 'pt_br'.
+ *
+ * @package     tool_mureport
+ * @copyright   2026 Petr Skoda
+ * @license     https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
+$string['allcustomfields'] = 'Todos os campos personalizados';
+$string['allprofilefields'] = 'Todos os campos do perfil';
+$string['bulknopermission'] = 'Você não pode alterar esta conta de usuário';
+$string['bulksuspended'] = '{$a} contas de usuário suspensas';
+$string['bulksuspendusers'] = 'Suspender contas de usuário';
+$string['bulkunsuspended'] = '{$a} contas de usuário ativadas';
+$string['bulkunsuspendusers'] = 'Ativar contas de usuário';
+$string['cellhidden'] = 'Oculto';
+$string['entity_report'] = 'Relatório';
+$string['entity_user'] = 'Usuário';
+$string['entityid'] = 'ID de {$a}';
+$string['error_exportfile'] = 'Não foi possível criar o arquivo de exportação';
+$string['error_exportnotallowed'] = 'A exportação não é permitida neste relatório';
+$string['error_exportrows'] = 'Há linhas demais para exportar, uma planilha pode conter no máximo {$a} linhas';
+$string['error_exportrowsformat'] = 'Há linhas demais para exportar neste formato, são permitidas no máximo {$a} linhas, use um formato de planilha';
+$string['error_reportchanged'] = 'O relatório foi alterado por outra pessoa, recarregue a página e tente novamente';
+$string['error_reportnotavailable'] = 'Este relatório não está disponível neste site';
+$string['export_csv'] = 'CSV';
+$string['export_html'] = 'Tabela HTML (.html)';
+$string['export_ods'] = 'Planilha OpenDocument (.ods)';
+$string['export_pdf'] = 'Documento PDF (.pdf)';
+$string['export_sheet'] = 'Planilha';
+$string['export_xlsx'] = 'Planilha Excel (.xlsx)';
+$string['formatter_date'] = 'Data';
+$string['formatter_datetime'] = 'Data e hora';
+$string['formatter_format'] = 'Formato de data';
+$string['formatter_fullname'] = 'Nome';
+$string['formatter_link'] = 'Nome com link';
+$string['formatter_picturelink'] = 'Imagem e nome';
+$string['formatter_picturelinkstatus'] = 'Imagem, nome e status';
+$string['identityfields'] = 'Campos de identidade do usuário';
+$string['mureport:manageownfilters'] = 'Gerenciar os próprios filtros salvos';
+$string['mureport:managesystemreports'] = 'Gerenciar relatórios do sistema';
+$string['pluginname'] = 'Construtor avançado de relatórios';
+$string['privacy:metadata:field:filtersjson'] = 'Valores de filtros salvos';
+$string['privacy:metadata:field:name'] = 'Nome dos filtros salvos';
+$string['privacy:metadata:field:timecreated'] = 'Data e hora de criação';
+$string['privacy:metadata:field:timemodified'] = 'Data e hora de modificação';
+$string['privacy:metadata:field:userid'] = 'Usuário';
+$string['privacy:metadata:preference:pagesize'] = 'Número de linhas por página em todos os relatórios';
+$string['privacy:metadata:table:tool_mureport_saved_filter'] = 'Filtros salvos dos usuários de relatórios';
+$string['privacy:report'] = 'Relatório {$a}';
+$string['report_addcolumn'] = 'Adicionar coluna';
+$string['report_checkcell'] = 'Verificar visibilidade das células';
+$string['report_checkcolumn'] = 'Verificar acesso à coluna';
+$string['report_checkfilter'] = 'Verificar acesso ao filtro';
+$string['report_classname'] = 'Classe';
+$string['report_column'] = 'Coluna';
+$string['report_columns'] = 'Colunas';
+$string['report_configure'] = 'Configurar';
+$string['report_configured'] = 'Configurado';
+$string['report_configureheading'] = 'Configurar: {$a}';
+$string['report_customtitle'] = 'Título personalizado';
+$string['report_customtitle_help'] = 'Deixe vazio para usar o título original. {$a->title} é substituído pelo título original, por exemplo "RH: {$a->title}" mostra "RH: Departamento". Aplica-se a cada coluna ou filtro de grupos como Todos os campos do perfil.';
+$string['report_defaultsused'] = 'Os valores padrão do código estão em uso, a primeira alteração os copia.';
+$string['report_entity'] = 'Entidade';
+$string['report_filter'] = 'Filtro';
+$string['report_filters'] = 'Filtros';
+$string['report_formatter'] = 'Exibição';
+$string['report_id'] = 'ID do relatório';
+$string['report_multisearch'] = 'Usar na pesquisa múltipla';
+$string['report_offered'] = 'Disponibilizado';
+$string['report_onlyoffered'] = 'Mostrar apenas os disponibilizados';
+$string['report_preset'] = 'Pré-configurado';
+$string['report_presetvalue'] = 'Valor pré-configurado';
+$string['report_reports'] = 'Relatórios do sistema';
+$string['report_reset'] = 'Redefinir para os padrões';
+$string['report_resetcolumn'] = 'Redefinir colunas';
+$string['report_resetcolumnconfirm'] = 'As colunas deste relatório voltarão aos valores padrão do código.';
+$string['report_resetconfirm'] = 'As colunas, os filtros e as configurações deste relatório voltarão aos valores padrão do código.';
+$string['report_resetfilter'] = 'Redefinir filtros';
+$string['report_resetfilterconfirm'] = 'Os filtros deste relatório voltarão aos valores padrão do código.';
+$string['report_resetsetting'] = 'Redefinir configurações';
+$string['report_resetsettingconfirm'] = 'As configurações deste relatório voltarão aos valores padrão do código.';
+$string['report_revision'] = 'Revisão';
+$string['report_selector'] = 'Seletor';
+$string['report_setting_export'] = 'Permitir exportação';
+$string['report_setting_multisearch'] = 'Pesquisa múltipla';
+$string['report_setting_multisearchlabel'] = 'Rótulo da pesquisa múltipla';
+$string['report_settingdefault'] = 'Padrão ({$a})';
+$string['report_settings'] = 'Configurações';
+$string['report_showtitle'] = 'Mostrar título';
+$string['report_systemreport'] = 'Relatório do sistema';
+$string['report_title'] = 'Relatório';
+$string['report_unknownselector'] = 'Desconhecido: {$a}';
+$string['searchreports'] = 'Pesquisar relatórios';
+$string['searchusers'] = 'Pesquisar usuários';
+$string['sortfirstname'] = 'Nome, sobrenome';
+$string['sortlastname'] = 'Sobrenome, nome';
+$string['ui_actions'] = 'Ações';
+$string['ui_bulkactions'] = 'Ações em massa';
+$string['ui_bulkcancel'] = 'Cancelar seleção';
+$string['ui_bulkmaximum'] = '(máximo)';
+$string['ui_bulknotshown'] = '({$a} não visíveis)';
+$string['ui_bulkselected'] = 'Seleção para ações em massa: {$a}';
+$string['ui_bulkselectpage'] = 'Selecionar tudo nesta página';
+$string['ui_bulkselectrow'] = 'Selecionar linha';
+$string['ui_checkoff'] = 'A verificação de privacidade está desativada';
+$string['ui_configure'] = 'Configurar relatório';
+$string['ui_configureall'] = 'Configurar relatório para todos os usuários';
+$string['ui_configurepage'] = 'Abrir página de configuração';
+$string['ui_count'] = '{$a} linhas';
+$string['ui_customtitlehint'] = '{$a->title} é substituído pelo título original';
+$string['ui_dateafter'] = 'depois de {$a}';
+$string['ui_datebefore'] = 'antes de {$a}';
+$string['ui_datethismonth'] = 'Este mês';
+$string['ui_datethisweek'] = 'Esta semana';
+$string['ui_datethisyear'] = 'Este ano';
+$string['ui_datetoday'] = 'Hoje';
+$string['ui_debugsql'] = 'Mostrar SQL do relatório';
+$string['ui_deleteconfirm'] = 'Excluir "{$a}"?';
+$string['ui_error'] = 'Não foi possível carregar o relatório';
+$string['ui_export'] = 'Exportar';
+$string['ui_exporterror'] = 'Falha na exportação';
+$string['ui_filteradd'] = 'Filtro';
+$string['ui_filterafter'] = 'Depois de';
+$string['ui_filterany'] = 'Qualquer';
+$string['ui_filterbefore'] = 'Antes de';
+$string['ui_filterfrom'] = 'De';
+$string['ui_filtergroup'] = '{$a->entity} · {$a->category}';
+$string['ui_filterremove'] = 'Remover filtro';
+$string['ui_filters'] = 'Filtros';
+$string['ui_filtersadd'] = 'Adicionar filtro';
+$string['ui_filtersall'] = 'Todos os filtros…';
+$string['ui_filterscurrent'] = 'Filtros atuais';
+$string['ui_filtersearch'] = 'Buscar filtro';
+$string['ui_filtersnone'] = 'Nenhum filtro';
+$string['ui_filterto'] = 'Até';
+$string['ui_loading'] = 'Carregando...';
+$string['ui_moveleft'] = 'Mover para a esquerda';
+$string['ui_moveright'] = 'Mover para a direita';
+$string['ui_multisearchused'] = 'Usado na pesquisa múltipla';
+$string['ui_next'] = 'Próxima página';
+$string['ui_noresults'] = 'Nada para exibir';
+$string['ui_optionsearch'] = 'Buscar opção';
+$string['ui_page'] = 'Página {$a}';
+$string['ui_pages'] = 'Páginas';
+$string['ui_pagesize'] = 'Linhas por página';
+$string['ui_pagesizedefault'] = 'Padrão do relatório ({$a})';
+$string['ui_pagesizedesc'] = 'Usado em todos os relatórios que oferecem esta quantidade de linhas.';
+$string['ui_panel'] = 'Configurações do relatório';
+$string['ui_performance'] = 'Consulta {$a->query} ms, formatação {$a->format} ms, {$a->reads} leituras do banco de dados, {$a->memory} MB';
+$string['ui_picker'] = 'Escolher valores';
+$string['ui_pickeraddselected'] = 'Adicionar selecionados ({$a})';
+$string['ui_pickerfound'] = 'Encontrados: {$a}';
+$string['ui_pickeroverflow'] = 'Somente os primeiros {$a} valores do relatório são oferecidos.';
+$string['ui_pickerselect'] = 'Selecionar';
+$string['ui_pickerselectrow'] = 'Selecionar';
+$string['ui_preferences'] = 'Preferências dos relatórios';
+$string['ui_previous'] = 'Página anterior';
+$string['ui_qualifiedtitle'] = '{$a->entity}: {$a->title}';
+$string['ui_range'] = '{$a->from}–{$a->to} de {$a->total}';
+$string['ui_reloadreport'] = 'Recarregar o relatório após cada alteração';
+$string['ui_reporttools'] = 'Ferramentas do relatório';
+$string['ui_reset'] = 'Redefinir';
+$string['ui_savedfilterbroken'] = 'Os valores salvos estão corrompidos';
+$string['ui_savedfilterdelete'] = 'Excluir filtros salvos';
+$string['ui_savedfiltermissing'] = 'Não disponível neste relatório: {$a}';
+$string['ui_savedfiltername'] = 'Nome dos filtros salvos';
+$string['ui_savedfilternone'] = 'Nenhum filtro salvo ainda';
+$string['ui_savedfilterpreset'] = 'Filtros pré-configurados';
+$string['ui_savedfilterproblems'] = 'Alguns valores salvos não podem ser usados neste relatório';
+$string['ui_savedfilters'] = 'Filtros salvos';
+$string['ui_savedfiltersave'] = 'Salvar filtros atuais…';
+$string['ui_savedfilterupdate'] = 'Atualizar com os filtros atuais';
+$string['ui_savedfilterupdateconfirm'] = 'Substituir os valores salvos de "{$a}" pelos filtros atuais? Os valores anteriores serão perdidos.';
+$string['ui_search'] = 'Pesquisar';
+$string['ui_searchclear'] = 'Limpar pesquisa';
+$string['ui_sortascending'] = 'Crescente';
+$string['ui_sortby'] = 'Ordenar por';
+$string['ui_sortdescending'] = 'Decrescente';
+$string['ui_unknownitem'] = 'Coluna ou filtro desconhecido, não é exibido no relatório';
+$string['useraccount'] = 'Conta';
+$string['userid'] = 'ID do usuário';
+$string['userorder'] = 'Ordem padrão dos usuários';
+$string['userorder_desc'] = 'Ordenação padrão dos nomes de usuários nos relatórios; os usuários podem escolher a outra ordem em cada relatório.';
+$string['userperson'] = 'Pessoa';
