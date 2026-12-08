@@ -19,7 +19,7 @@ import Filters from "./filters";
 const post = /* @__PURE__ */ __name(async (path, body) => {
   const pending = new Pending(`tool_mureport/${path}`);
   try {
-    const response = await Fetch.performPost("tool_mureport", path, { body });
+    const response = await Fetch.performPost("tool_mureport", `webui/${path}`, { body });
     return await response.json();
   } finally {
     pending.resolve();

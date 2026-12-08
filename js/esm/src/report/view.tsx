@@ -99,7 +99,7 @@ interface ActionResult {
 const post = async<T, >(path: string, body: Record<string, unknown>): Promise<T> => {
     const pending = new Pending(`tool_mureport/${path}`);
     try {
-        const response = await Fetch.performPost('tool_mureport', path, {body});
+        const response = await Fetch.performPost('tool_mureport', `webui/${path}`, {body});
         return await response.json() as T;
     } finally {
         pending.resolve();
@@ -499,7 +499,7 @@ const View = (props: ViewProps): ReactNode => {
         setExporting(true);
         setExportError(false);
         try {
-            const response = await Fetch.performPost('tool_mureport', 'report/export', {
+            const response = await Fetch.performPost('tool_mureport', 'webui/report/export', {
                 body: {reportid, constraints, state: requestState(state, pagesize), format},
             });
             const blob = await response.blob();

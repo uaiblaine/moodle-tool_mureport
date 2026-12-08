@@ -18,11 +18,11 @@
 // phpcs:disable moodle.Files.LineLength.TooLong
 // phpcs:disable moodle.Files.LineLength.MaxExceeded
 
-namespace tool_mureport\phpunit\route\api;
+namespace tool_mureport\phpunit\route\api\webui;
 
 use core\tests\router\route_testcase;
 use GuzzleHttp\Psr7\Utils;
-use tool_mureport\route\api\report;
+use tool_mureport\route\api\webui\report;
 use tool_mureport\mureport\system_report\test_fixture_users;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
@@ -58,7 +58,7 @@ final class report_test extends route_testcase {
         return $this->process_api_request(
             'POST',
             $path,
-            ['HTTP_ACCEPT' => 'application/json', 'Content-Type' => 'application/json'],
+            ['HTTP_ACCEPT' => 'application/json', 'Content-Type' => 'application/json', 'X-Moodle-Sesskey' => sesskey()],
             Utils::streamFor(json_encode($body)),
         );
     }
@@ -77,7 +77,7 @@ final class report_test extends route_testcase {
         $user1 = $this->getDataGenerator()->create_user(['firstname' => 'Petr', 'lastname' => 'Novak', 'suspended' => 1]);
         $user2 = $this->getDataGenerator()->create_user(['firstname' => 'Jana', 'lastname' => 'Svobodova']);
 
-        $response = $this->post('/report/rows', [
+        $response = $this->post('/webui/report/rows', [
             'reportid' => $this->get_reportid(),
             'constraints' => [],
             'state' => [
@@ -98,7 +98,7 @@ final class report_test extends route_testcase {
         $this->assertSame(['edit', 'suspend', 'delete'], array_column($payload['rows'][0]['actions']['auser:actions'], 'name'));
         $this->assertSame(['edit', 'unsuspend', 'delete'], array_column($payload['rows'][1]['actions']['auser:actions'], 'name'));
 
-        $response = $this->post('/report/rows', ['reportid' => $this->get_reportid(), 'state' => ['multisearch' => 'svobodova']]);
+        $response = $this->post('/webui/report/rows', ['reportid' => $this->get_reportid(), 'state' => ['multisearch' => 'svobodova']]);
         $this->assertSame(200, $response->getStatusCode(), (string)$response->getBody());
         $payload = json_decode((string)$response->getBody(), true);
         $this->assertSame([(string)$user2->id], array_column($payload['rows'], 'key'));
@@ -106,14 +106,14 @@ final class report_test extends route_testcase {
         $this->assertSame([], $payload['notifications']);
 
         \core\notification::success('2 user accounts suspended');
-        $response = $this->post('/report/rows', [
+        $response = $this->post('/webui/report/rows', [
             'reportid' => $this->get_reportid(), 'state' => ['multisearch' => 'svobodova', 'bulkaction' => 'suspend'],
         ]);
         $payload = json_decode((string)$response->getBody(), true);
         $this->assertSame(['id' => (string)$user2->id, 'selectable' => true], $payload['rows'][0]['bulk']);
         $this->assertSame([['message' => '2 user accounts suspended', 'type' => 'success']], $payload['notifications']);
 
-        $response = $this->post('/report/rows', ['reportid' => $this->get_reportid(), 'state' => []]);
+        $response = $this->post('/webui/report/rows', ['reportid' => $this->get_reportid(), 'state' => []]);
         $payload = json_decode((string)$response->getBody(), true);
         $this->assertSame([], $payload['notifications']);
     }
@@ -124,7 +124,7 @@ final class report_test extends route_testcase {
         $user2 = $this->getDataGenerator()->create_user(['firstname' => 'Jana']);
         \core\user::update_user((object)['id' => $user2->id, 'suspended' => 1], false);
 
-        $response = $this->post('/report/refresh', [
+        $response = $this->post('/webui/report/refresh', [
             'reportid' => $this->get_reportid(),
             'state' => ['filters' => ['auser:suspended' => ['value' => 0]]],
             'keys' => [$user1->id, (string)$user2->id, 'x/y'],
@@ -142,7 +142,7 @@ final class report_test extends route_testcase {
         $user = $this->getDataGenerator()->create_user();
         $DB->set_field('user', 'auth', 'removed', ['id' => $user->id]);
 
-        $response = $this->post('/report/filteroptions', ['reportid' => $this->get_reportid(), 'filter' => 'auser:auth']);
+        $response = $this->post('/webui/report/filteroptions', ['reportid' => $this->get_reportid(), 'filter' => 'auser:auth']);
         $this->assertSame(200, $response->getStatusCode(), (string)$response->getBody());
         $payload = json_decode((string)$response->getBody(), true);
         $values = array_column($payload['options'], 'label', 'value');
@@ -151,7 +151,7 @@ final class report_test extends route_testcase {
         $this->assertSame(get_string('pluginname', 'auth_manual'), $values['manual']);
         $this->assertArrayNotHasKey('email', $values);
 
-        $response = $this->post('/report/filteroptions', [
+        $response = $this->post('/webui/report/filteroptions', [
             'reportid' => $this->get_reportid(),
             'filter' => 'auser:auth',
             'selected' => ['email'],
@@ -159,10 +159,10 @@ final class report_test extends route_testcase {
         $payload = json_decode((string)$response->getBody(), true);
         $this->assertContains('email', array_column($payload['options'], 'value'));
 
-        $response = $this->post('/report/filteroptions', ['reportid' => $this->get_reportid(), 'filter' => 'auser:email']);
+        $response = $this->post('/webui/report/filteroptions', ['reportid' => $this->get_reportid(), 'filter' => 'auser:email']);
         $this->assertSame(400, $response->getStatusCode());
 
-        $response = $this->post('/report/rows', [
+        $response = $this->post('/webui/report/rows', [
             'reportid' => $this->get_reportid(),
             'state' => ['filters' => ['auser:auth' => ['values' => ['removed']]]],
         ]);
@@ -174,13 +174,13 @@ final class report_test extends route_testcase {
         $this->setAdminUser();
         $reportid = $this->get_reportid();
 
-        $response = $this->post('/report/savedfilters', ['reportid' => $reportid]);
+        $response = $this->post('/webui/report/savedfilters', ['reportid' => $reportid]);
         $this->assertSame(200, $response->getStatusCode(), (string)$response->getBody());
         $payload = json_decode((string)$response->getBody(), true);
         $this->assertTrue($payload['cansave']);
         $this->assertSame([], $payload['savedfilters']);
 
-        $response = $this->post('/report/savedfilters/save', [
+        $response = $this->post('/webui/report/savedfilters/save', [
             'reportid' => $reportid,
             'name' => 'Prague',
             'filters' => ['auser:city' => ['value' => 'Prague']],
@@ -191,19 +191,19 @@ final class report_test extends route_testcase {
         $this->assertSame([['id' => $id, 'name' => 'Prague', 'filters' => ['auser:city' => ['value' => 'Prague']],
             'problems' => [], 'own' => true]], $payload['savedfilters']);
 
-        $response = $this->post('/report/savedfilters/rename', ['reportid' => $reportid, 'id' => $id, 'name' => 'City']);
+        $response = $this->post('/webui/report/savedfilters/rename', ['reportid' => $reportid, 'id' => $id, 'name' => 'City']);
         $payload = json_decode((string)$response->getBody(), true);
         $this->assertSame('City', $payload['savedfilters'][0]['name']);
 
-        $response = $this->post('/report/savedfilters/delete', ['reportid' => $reportid, 'id' => $id]);
+        $response = $this->post('/webui/report/savedfilters/delete', ['reportid' => $reportid, 'id' => $id]);
         $payload = json_decode((string)$response->getBody(), true);
         $this->assertSame([], $payload['savedfilters']);
 
-        $response = $this->post('/report/savedfilters/delete', ['reportid' => $reportid, 'id' => $id]);
+        $response = $this->post('/webui/report/savedfilters/delete', ['reportid' => $reportid, 'id' => $id]);
         $this->assertSame(400, $response->getStatusCode());
 
         $this->setUser($this->getDataGenerator()->create_user());
-        $this->assertNotSame(200, $this->post('/report/savedfilters', ['reportid' => $reportid])->getStatusCode());
+        $this->assertNotSame(200, $this->post('/webui/report/savedfilters', ['reportid' => $reportid])->getStatusCode());
     }
 
     public function test_invalid_address(): void {
@@ -215,9 +215,9 @@ final class report_test extends route_testcase {
             ['reportid' => $reportid, 'constraints' => ['x' => [1]]],
         ];
         foreach ($bodies as $i => $body) {
-            $this->assertSame(400, $this->post('/report/rows', $body)->getStatusCode(), "Body $i");
+            $this->assertSame(400, $this->post('/webui/report/rows', $body)->getStatusCode(), "Body $i");
         }
-        $response = $this->post('/report/rows', ['reportid' => $reportid, 'constraints' => ['programid' => null]]);
+        $response = $this->post('/webui/report/rows', ['reportid' => $reportid, 'constraints' => ['programid' => null]]);
         $this->assertSame(200, $response->getStatusCode());
     }
 
@@ -225,13 +225,13 @@ final class report_test extends route_testcase {
         $body = ['reportid' => $this->get_reportid()];
 
         $this->setUser(null);
-        $this->assertNotSame(200, $this->post('/report/rows', $body)->getStatusCode());
+        $this->assertNotSame(200, $this->post('/webui/report/rows', $body)->getStatusCode());
 
         $this->setGuestUser();
-        $this->assertNotSame(200, $this->post('/report/rows', $body)->getStatusCode());
+        $this->assertNotSame(200, $this->post('/webui/report/rows', $body)->getStatusCode());
 
         $this->setUser($this->getDataGenerator()->create_user());
-        foreach (['/report/rows', '/report/refresh', '/report/filteroptions'] as $path) {
+        foreach (['/webui/report/rows', '/webui/report/refresh', '/webui/report/filteroptions'] as $path) {
             $response = $this->post($path, $body + ['filter' => 'auser:auth', 'keys' => [2]]);
             $this->assertNotSame(200, $response->getStatusCode(), $path);
         }
@@ -240,23 +240,23 @@ final class report_test extends route_testcase {
     public function test_preferences(): void {
         $this->setAdminUser();
 
-        $response = $this->post('/report/preferences', ['reportid' => $this->get_reportid(), 'pagesize' => 50]);
+        $response = $this->post('/webui/report/preferences', ['reportid' => $this->get_reportid(), 'pagesize' => 50]);
         $this->assertSame(200, $response->getStatusCode(), (string)$response->getBody());
         $payload = json_decode((string)$response->getBody(), true);
         $this->assertSame(['pagesize' => 50, 'pagesizepreference' => 50], $payload);
         $this->assertSame('50', get_user_preferences('tool_mureport_pagesize'));
 
-        $response = $this->post('/report/preferences', ['reportid' => $this->get_reportid()]);
+        $response = $this->post('/webui/report/preferences', ['reportid' => $this->get_reportid()]);
         $payload = json_decode((string)$response->getBody(), true);
         $this->assertSame(['pagesize' => 50, 'pagesizepreference' => 50], $payload);
 
-        $response = $this->post('/report/preferences', ['reportid' => $this->get_reportid(), 'pagesize' => 33]);
+        $response = $this->post('/webui/report/preferences', ['reportid' => $this->get_reportid(), 'pagesize' => 33]);
         $payload = json_decode((string)$response->getBody(), true);
         $this->assertSame(['pagesize' => 20, 'pagesizepreference' => null], $payload);
         $this->assertNull(get_user_preferences('tool_mureport_pagesize'));
 
         $this->setGuestUser();
-        $response = $this->post('/report/preferences', ['reportid' => $this->get_reportid(), 'pagesize' => 50]);
+        $response = $this->post('/webui/report/preferences', ['reportid' => $this->get_reportid(), 'pagesize' => 50]);
         $this->assertNotSame(200, $response->getStatusCode());
     }
 
@@ -266,7 +266,7 @@ final class report_test extends route_testcase {
         $this->getDataGenerator()->create_user(['firstname' => 'Jana', 'lastname' => 'Svobodova', 'email' => 'jana@example.org']);
         $this->getDataGenerator()->create_user(['firstname' => 'Karel', 'lastname' => 'Dvorak', 'email' => '=cmd@example.org']);
 
-        $response = $this->post('/report/export', [
+        $response = $this->post('/webui/report/export', [
             'reportid' => $this->get_reportid(),
             'state' => [
                 'filters' => ['auser:email' => ['value' => 'example.org']],
@@ -289,38 +289,38 @@ final class report_test extends route_testcase {
         $this->assertSame('', $lines[4]);
         $this->assertCount(5, $lines);
 
-        $response = $this->post('/report/export', ['reportid' => $this->get_reportid(), 'format' => 'xlsx']);
+        $response = $this->post('/webui/report/export', ['reportid' => $this->get_reportid(), 'format' => 'xlsx']);
         $this->assertSame(200, $response->getStatusCode(), (string)$response->getBody());
         $mimetype = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
         $this->assertSame($mimetype, $response->getHeaderLine('Content-Type'));
         $this->assertStringStartsWith('PK', (string)$response->getBody());
 
-        $response = $this->post('/report/export', ['reportid' => $this->get_reportid(), 'format' => 'ods']);
+        $response = $this->post('/webui/report/export', ['reportid' => $this->get_reportid(), 'format' => 'ods']);
         $this->assertSame(200, $response->getStatusCode(), (string)$response->getBody());
         $this->assertSame('application/vnd.oasis.opendocument.spreadsheet', $response->getHeaderLine('Content-Type'));
 
-        $response = $this->post('/report/export', ['reportid' => $this->get_reportid(), 'format' => 'html']);
+        $response = $this->post('/webui/report/export', ['reportid' => $this->get_reportid(), 'format' => 'html']);
         $this->assertSame(200, $response->getStatusCode(), (string)$response->getBody());
         $this->assertSame('text/html', $response->getHeaderLine('Content-Type'));
         $this->assertSame('nosniff', $response->getHeaderLine('X-Content-Type-Options'));
         $this->assertStringStartsWith('<!DOCTYPE html>', (string)$response->getBody());
 
-        $response = $this->post('/report/export', ['reportid' => $this->get_reportid(), 'format' => 'pdf']);
+        $response = $this->post('/webui/report/export', ['reportid' => $this->get_reportid(), 'format' => 'pdf']);
         $this->assertSame(200, $response->getStatusCode(), (string)$response->getBody());
         $this->assertSame('application/pdf', $response->getHeaderLine('Content-Type'));
         $this->assertStringStartsWith('%PDF-', (string)$response->getBody());
 
-        $response = $this->post('/report/export', ['reportid' => $this->get_reportid(), 'format' => 'docx']);
+        $response = $this->post('/webui/report/export', ['reportid' => $this->get_reportid(), 'format' => 'docx']);
         $this->assertNotSame(200, $response->getStatusCode());
 
         $this->setGuestUser();
-        $response = $this->post('/report/export', ['reportid' => $this->get_reportid(), 'format' => 'csv']);
+        $response = $this->post('/webui/report/export', ['reportid' => $this->get_reportid(), 'format' => 'csv']);
         $this->assertNotSame(200, $response->getStatusCode());
     }
 
     public function test_debug(): void {
         global $CFG;
-        require_once(__DIR__ . '/../../fixtures/broken_report.php');
+        require_once(__DIR__ . '/../../../fixtures/broken_report.php');
         $this->setAdminUser();
         $body = ['reportid' => $this->get_reportid(), 'state' => ['multisearch' => 'Novak']];
         $brokenid = (int)\tool_mureport\mureport\util\registry::get_system_report(
@@ -328,19 +328,19 @@ final class report_test extends route_testcase {
         )->id;
 
         $CFG->debugdeveloper = false;
-        $structure = json_decode((string)$this->post('/report/structure', ['reportid' => $brokenid])->getBody(), true)['structure'];
+        $structure = json_decode((string)$this->post('/webui/report/structure', ['reportid' => $brokenid])->getBody(), true)['structure'];
         $this->assertFalse($structure['debugsql']);
         $this->assertStringContainsString('/admin/tool/mureport/management/configure.php', $structure['configureurl']);
-        $this->assertNotSame(200, $this->post('/report/debugsql', ['reportid' => $brokenid])->getStatusCode());
-        $this->assertNotSame(200, $this->post('/report/rows', ['reportid' => $brokenid])->getStatusCode());
+        $this->assertNotSame(200, $this->post('/webui/report/debugsql', ['reportid' => $brokenid])->getStatusCode());
+        $this->assertNotSame(200, $this->post('/webui/report/rows', ['reportid' => $brokenid])->getStatusCode());
 
         $CFG->debugdeveloper = true;
-        $payload = json_decode((string)$this->post('/report/rows', $body)->getBody(), true);
+        $payload = json_decode((string)$this->post('/webui/report/rows', $body)->getBody(), true);
         $this->assertSame(['query', 'format', 'reads', 'memory'], array_keys($payload['performance']));
         $this->assertGreaterThan(0, $payload['performance']['reads']);
-        $this->assertTrue(json_decode((string)$this->post('/report/structure', ['reportid' => $body['reportid']])->getBody(), true)['structure']['debugsql']);
+        $this->assertTrue(json_decode((string)$this->post('/webui/report/structure', ['reportid' => $body['reportid']])->getBody(), true)['structure']['debugsql']);
 
-        $response = $this->post('/report/debugsql', $body);
+        $response = $this->post('/webui/report/debugsql', $body);
         $this->assertSame(200, $response->getStatusCode(), (string)$response->getBody());
         $payload = json_decode((string)$response->getBody(), true);
         $this->assertNull($payload['error']);
@@ -350,12 +350,12 @@ final class report_test extends route_testcase {
         $this->assertStringNotContainsString('{user}', $payload['queries'][1]['sql']);
         $this->assertStringContainsString('%Novak%', $payload['queries'][1]['sql']);
 
-        $response = $this->post('/report/rows', ['reportid' => $brokenid]);
+        $response = $this->post('/webui/report/rows', ['reportid' => $brokenid]);
         $this->assertSame(200, $response->getStatusCode(), (string)$response->getBody());
         $payload = json_decode((string)$response->getBody(), true);
         $this->assertStringContainsString('nonexistingfield', $payload['dberror']);
         $this->assertArrayNotHasKey('rows', $payload);
-        $payload = json_decode((string)$this->post('/report/debugsql', ['reportid' => $brokenid])->getBody(), true);
+        $payload = json_decode((string)$this->post('/webui/report/debugsql', ['reportid' => $brokenid])->getBody(), true);
         $this->assertStringContainsString('auser.nonexistingfield', $payload['queries'][1]['sql']);
 
         $user = $this->getDataGenerator()->create_user();
@@ -363,9 +363,9 @@ final class report_test extends route_testcase {
         assign_capability('moodle/user:update', CAP_ALLOW, $roleid, \context_system::instance());
         role_assign($roleid, $user->id, \context_system::instance());
         $this->setUser($user);
-        $this->assertNotSame(200, $this->post('/report/debugsql', $body)->getStatusCode());
-        $this->assertNotSame(200, $this->post('/report/rows', ['reportid' => $brokenid])->getStatusCode());
-        $structure = json_decode((string)$this->post('/report/structure', ['reportid' => $body['reportid']])->getBody(), true)['structure'];
+        $this->assertNotSame(200, $this->post('/webui/report/debugsql', $body)->getStatusCode());
+        $this->assertNotSame(200, $this->post('/webui/report/rows', ['reportid' => $brokenid])->getStatusCode());
+        $structure = json_decode((string)$this->post('/webui/report/structure', ['reportid' => $body['reportid']])->getBody(), true)['structure'];
         $this->assertFalse($structure['debugsql']);
         $this->assertNull($structure['configureurl']);
     }

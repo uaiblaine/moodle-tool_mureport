@@ -18,13 +18,13 @@
 // phpcs:disable moodle.Files.LineLength.TooLong
 // phpcs:disable moodle.Files.LineLength.MaxExceeded
 
-namespace tool_mureport\phpunit\route\api\picker;
+namespace tool_mureport\phpunit\route\api\webui\picker;
 
 use core\tests\router\route_testcase;
 use GuzzleHttp\Psr7\Utils;
 use tool_mureport\mureport\system_report\test_fixture_users;
 use tool_mureport\picker\filtervalue\report_filter;
-use tool_mureport\route\api\picker\filtervalue;
+use tool_mureport\route\api\webui\picker\filtervalue;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 
@@ -58,7 +58,7 @@ final class filtervalue_test extends route_testcase {
         return $this->process_api_request(
             'POST',
             $path,
-            ['HTTP_ACCEPT' => 'application/json', 'Content-Type' => 'application/json'],
+            ['HTTP_ACCEPT' => 'application/json', 'Content-Type' => 'application/json', 'X-Moodle-Sesskey' => sesskey()],
             Utils::streamFor(json_encode($body)),
         );
     }
@@ -83,7 +83,7 @@ final class filtervalue_test extends route_testcase {
         $generator->create_user(['country' => 'AT']);
         $generator->create_user(['country' => 'DE', 'deleted' => 1]);
 
-        $response = $this->post('/picker/filtervalue/search', $this->get_source() + ['query' => '']);
+        $response = $this->post('/webui/picker/filtervalue/search', $this->get_source() + ['query' => '']);
         $this->assertSame(200, $response->getStatusCode(), (string)$response->getBody());
         $payload = json_decode((string)$response->getBody(), true);
         $values = array_column($payload['rows'], 'value');
@@ -94,14 +94,14 @@ final class filtervalue_test extends route_testcase {
         $this->assertFalse($payload['overflow']);
         $this->assertSame(50, $payload['perpage']);
 
-        $payload = json_decode((string)$this->post('/picker/filtervalue/search', $this->get_source()
+        $payload = json_decode((string)$this->post('/webui/picker/filtervalue/search', $this->get_source()
             + ['query' => 'slova', 'exclude' => ['CZ']])->getBody(), true);
         $this->assertSame([['value' => 'SK', 'label' => 'Slovakia']], $payload['rows']);
-        $payload = json_decode((string)$this->post('/picker/filtervalue/search', $this->get_source()
+        $payload = json_decode((string)$this->post('/webui/picker/filtervalue/search', $this->get_source()
             + ['query' => 'czech', 'exclude' => ['CZ']])->getBody(), true);
         $this->assertSame([], $payload['rows']);
 
-        $response = $this->post('/picker/filtervalue/labels', $this->get_source() + ['values' => ['CZ', 'DE', 'XX', 'a,b']]);
+        $response = $this->post('/webui/picker/filtervalue/labels', $this->get_source() + ['values' => ['CZ', 'DE', 'XX', 'a,b']]);
         $this->assertSame(200, $response->getStatusCode(), (string)$response->getBody());
         $this->assertSame(['CZ' => 'Czechia'], json_decode((string)$response->getBody(), true)['labels']);
 
@@ -113,16 +113,16 @@ final class filtervalue_test extends route_testcase {
 
     public function test_access(): void {
         $this->setAdminUser();
-        $response = $this->post('/picker/filtervalue/search', $this->get_source('auser:email') + ['query' => '']);
+        $response = $this->post('/webui/picker/filtervalue/search', $this->get_source('auser:email') + ['query' => '']);
         $this->assertSame(400, $response->getStatusCode());
-        $response = $this->post('/picker/filtervalue/search', ['source' => 'tool_mureport\\picker\\filtervalue\\base',
+        $response = $this->post('/webui/picker/filtervalue/search', ['source' => 'tool_mureport\\picker\\filtervalue\\base',
             'args' => [], 'query' => '']);
         $this->assertSame(400, $response->getStatusCode());
 
         $this->setUser($this->getDataGenerator()->create_user());
-        $response = $this->post('/picker/filtervalue/search', $this->get_source() + ['query' => '']);
+        $response = $this->post('/webui/picker/filtervalue/search', $this->get_source() + ['query' => '']);
         $this->assertNotSame(200, $response->getStatusCode());
-        $response = $this->post('/picker/filtervalue/labels', $this->get_source() + ['values' => ['CZ']]);
+        $response = $this->post('/webui/picker/filtervalue/labels', $this->get_source() + ['values' => ['CZ']]);
         $this->assertNotSame(200, $response->getStatusCode());
     }
 }

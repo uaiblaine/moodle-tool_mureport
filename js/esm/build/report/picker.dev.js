@@ -58,7 +58,7 @@ const loadPickerLabels = /* @__PURE__ */ __name(async (reportid, constraints, fi
   const source = pickerSource(reportid, constraints, filter);
   const pending = new Pending("tool_mureport/picker/filtervalue/labels");
   try {
-    const response = await Fetch.performPost("tool_mureport", "picker/filtervalue/labels", {
+    const response = await Fetch.performPost("tool_mureport", "webui/picker/filtervalue/labels", {
       body: { source: source.class, args: source.args, values }
     });
     const data = await response.json();
