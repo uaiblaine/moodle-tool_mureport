@@ -29,8 +29,8 @@ tool_mureport\mureport\
   row
   util\{registry,overlay,configuration,query_parts,saved_filters,preferences,export}
 tool_mureport\picker\filtervalue\{base,report_filter}   picker family of present filter values
-tool_mureport\route\api\report       rows, refresh, structure, filteroptions, saved filters, preferences, export routes
-tool_mureport\route\api\configure    configuration editor routes
+tool_mureport\route\api\webui\report       rows, refresh, structure, filteroptions, saved filters, preferences, export routes
+tool_mureport\route\api\webui\configure    configuration editor routes
 tool_mureport\output\report_full      full report UI shell, rows are loaded by js/esm/src/report.ts
 tool_mureport\output\report_configure configuration editor shell, js/esm/src/configure.ts
 
@@ -234,7 +234,7 @@ tool_muprog\mureport\
   order, drag or move buttons, details of the selected tab, "+" tab adds), Filters (cards grouped by entity, switches
   for offered, preset and checks, preset values in the chip value editors) and Settings; above the report one section
   is open at a time, the configuration page has all expanded. Every change is saved at once through
-  `route\api\configure` with the current revision, changes are queued, conflicts answer the fresh configuration with
+  `route\api\webui\configure` with the current revision, changes are queued, conflicts answer the fresh configuration with
   an error. On report pages each change reloads the structure (`/report/structure`) and rows unless "Reload report
   after each change" is off (large reports), the session filter state stays. Resets use the `action/report/reset.php`
   dialog, the reports list (`management/reports.php` is itself the system report `reports`) links to

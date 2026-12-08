@@ -17,12 +17,12 @@
 // phpcs:disable moodle.Files.LineLength.TooLong
 // phpcs:disable moodle.Files.LineLength.MaxExceeded
 
-namespace tool_mureport\phpunit\route\api;
+namespace tool_mureport\phpunit\route\api\webui;
 
 use core\tests\router\route_testcase;
 use GuzzleHttp\Psr7\Utils;
-use tool_mureport\route\api\configure;
-use tool_mureport\route\api\report;
+use tool_mureport\route\api\webui\configure;
+use tool_mureport\route\api\webui\report;
 use tool_mureport\mureport\system_report\test_fixture_users;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
@@ -58,7 +58,7 @@ final class configure_test extends route_testcase {
         $response = $this->process_api_request(
             'POST',
             $path,
-            ['HTTP_ACCEPT' => 'application/json', 'Content-Type' => 'application/json'],
+            ['HTTP_ACCEPT' => 'application/json', 'Content-Type' => 'application/json', 'X-Moodle-Sesskey' => sesskey()],
             Utils::streamFor(json_encode($body)),
         );
         $this->assertSame($status, $response->getStatusCode(), (string)$response->getBody());
@@ -94,7 +94,7 @@ final class configure_test extends route_testcase {
         $this->setAdminUser();
         $reportid = $this->get_reportid();
 
-        $payload = $this->post('/configure/load', ['reportid' => $reportid]);
+        $payload = $this->post('/webui/configure/load', ['reportid' => $reportid]);
         $this->assertSame($reportid, $payload['reportid']);
         $this->assertSame(1, $payload['revision']);
         $this->assertNull($payload['error']);
@@ -134,16 +134,16 @@ final class configure_test extends route_testcase {
         $reportid = $this->get_reportid();
         $body = ['reportid' => $reportid];
 
-        $payload = $this->post('/configure/add', $body + ['revision' => 1, 'type' => 'column', 'selector' => 'auser:email']);
+        $payload = $this->post('/webui/configure/add', $body + ['revision' => 1, 'type' => 'column', 'selector' => 'auser:email']);
         $this->assertNull($payload['error']);
         $this->assertSame(2, $payload['revision']);
         $this->assertTrue($payload['columns']['configured']);
         $this->assertSame('auser:email', end($payload['columns']['entries'])['selector']);
 
-        $payload = $this->post('/configure/move', $body + ['revision' => 2, 'selector' => 'auser:email', 'position' => 0]);
+        $payload = $this->post('/webui/configure/move', $body + ['revision' => 2, 'selector' => 'auser:email', 'position' => 0]);
         $this->assertSame('auser:email', $payload['columns']['entries'][0]['selector']);
 
-        $payload = $this->post('/configure/entry', $body + ['revision' => 3, 'type' => 'column', 'selector' => 'auser:email',
+        $payload = $this->post('/webui/configure/entry', $body + ['revision' => 3, 'type' => 'column', 'selector' => 'auser:email',
             'values' => ['title' => 'Work {$a->title}', 'checkcell' => false, 'showtitle' => true]]);
         $this->assertSame('Work {$a->title}', $payload['columns']['entries'][0]['customtitle']);
         $this->assertSame(['checkcolumn' => true, 'checkcell' => false], $payload['columns']['entries'][0]['flags']);
@@ -156,38 +156,38 @@ final class configure_test extends route_testcase {
         $this->assertSame(['fullname', 'link', 'picturelink', 'picturelinkstatus'], array_column($fullname($payload)['formatters'], 'id'));
         $this->assertSame('picturelinkstatus', $fullname($payload)['defaultformatter']);
         $this->assertNull($fullname($payload)['formatter']);
-        $payload = $this->post('/configure/entry', $body + ['revision' => 4, 'type' => 'column', 'selector' => 'auser:fullname',
+        $payload = $this->post('/webui/configure/entry', $body + ['revision' => 4, 'type' => 'column', 'selector' => 'auser:fullname',
             'values' => ['formatter' => 'link']]);
         $this->assertSame('link', $fullname($payload)['formatter']);
-        $payload = $this->post('/configure/entry', $body + ['revision' => 5, 'type' => 'column', 'selector' => 'auser:fullname',
+        $payload = $this->post('/webui/configure/entry', $body + ['revision' => 5, 'type' => 'column', 'selector' => 'auser:fullname',
             'values' => ['formatter' => 'unknown']]);
         $this->assertNull($fullname($payload)['formatter']);
         $this->assertSame([], $fullname($payload)['formatoptions']);
 
-        $payload = $this->post('/configure/remove', $body + ['revision' => 6, 'type' => 'column', 'selector' => 'auser:suspended']);
+        $payload = $this->post('/webui/configure/remove', $body + ['revision' => 6, 'type' => 'column', 'selector' => 'auser:suspended']);
         $this->assertNotContains('auser:suspended', array_column($payload['columns']['entries'], 'selector'));
 
-        $payload = $this->post('/configure/add', $body + ['revision' => 7, 'type' => 'filter', 'selector' => 'auser:lang']);
+        $payload = $this->post('/webui/configure/add', $body + ['revision' => 7, 'type' => 'filter', 'selector' => 'auser:lang']);
         $this->assertTrue($this->get_filter($payload, 'auser:lang')['offered']);
-        $payload = $this->post('/configure/entry', $body + ['revision' => 8, 'type' => 'filter', 'selector' => 'auser:confirmed',
+        $payload = $this->post('/webui/configure/entry', $body + ['revision' => 8, 'type' => 'filter', 'selector' => 'auser:confirmed',
             'values' => ['preset' => true, 'presetvalue' => ['value' => 1], 'checkfilter' => false]]);
         $confirmed = $this->get_filter($payload, 'auser:confirmed');
         $this->assertTrue($confirmed['preset']);
         $this->assertSame(['value' => 1], $confirmed['presetvalue']);
         $this->assertSame(['checkfilter' => false], $confirmed['flags']);
-        $payload = $this->post('/configure/entry', $body + ['revision' => 9, 'type' => 'filter', 'selector' => 'auser:confirmed',
+        $payload = $this->post('/webui/configure/entry', $body + ['revision' => 9, 'type' => 'filter', 'selector' => 'auser:confirmed',
             'values' => ['presetvalue' => ['value' => 'broken']]]);
         $this->assertNull($this->get_filter($payload, 'auser:confirmed')['presetvalue']);
 
         $settings = ['configured' => true, 'export' => false, 'exportdefault' => true, 'multisearch' => null, 'multisearchlabel' => null,
             'multisearchlabeldefault' => 'Search users'];
-        $payload = $this->post('/configure/setting', $body + ['revision' => 10, 'name' => 'export', 'value' => false]);
+        $payload = $this->post('/webui/configure/setting', $body + ['revision' => 10, 'name' => 'export', 'value' => false]);
         $this->assertSame($settings, $payload['settings']);
-        $payload = $this->post('/configure/setting', $body + ['revision' => 11, 'name' => 'export']);
+        $payload = $this->post('/webui/configure/setting', $body + ['revision' => 11, 'name' => 'export']);
         $this->assertSame(['configured' => false, 'export' => null] + $settings, $payload['settings']);
-        $this->post('/configure/setting', $body + ['revision' => 12, 'name' => 'other', 'value' => true], 400);
+        $this->post('/webui/configure/setting', $body + ['revision' => 12, 'name' => 'other', 'value' => true], 400);
 
-        $payload = $this->post('/configure/remove', $body + ['revision' => 7, 'type' => 'filter', 'selector' => 'auser:lang']);
+        $payload = $this->post('/webui/configure/remove', $body + ['revision' => 7, 'type' => 'filter', 'selector' => 'auser:lang']);
         $this->assertSame(get_string('error_reportchanged', 'tool_mureport'), $payload['error']);
         $this->assertSame(12, $payload['revision']);
         $this->assertTrue($this->get_filter($payload, 'auser:lang')['offered']);
@@ -195,23 +195,23 @@ final class configure_test extends route_testcase {
         $report = test_fixture_users::make_instance();
         $this->assertSame(['auser:confirmed' => null, 'auser:suspended' => ['value' => 0]], $report->get_preset_filters());
 
-        $payload = $this->post('/configure/entry', $body + ['revision' => 12, 'type' => 'filter', 'selector' => 'auser:city',
+        $payload = $this->post('/webui/configure/entry', $body + ['revision' => 12, 'type' => 'filter', 'selector' => 'auser:city',
             'values' => ['multisearch' => true]]);
         $this->assertTrue($this->get_filter($payload, 'auser:city')['flags']['multisearch']);
-        $payload = $this->post('/configure/setting', $body + ['revision' => 13, 'name' => 'multisearchlabel', 'text' => ' Find people ']);
+        $payload = $this->post('/webui/configure/setting', $body + ['revision' => 13, 'name' => 'multisearchlabel', 'text' => ' Find people ']);
         $this->assertSame('Find people', $payload['settings']['multisearchlabel']);
-        $payload = $this->post('/configure/setting', $body + ['revision' => 14, 'name' => 'multisearch', 'value' => false]);
+        $payload = $this->post('/webui/configure/setting', $body + ['revision' => 14, 'name' => 'multisearch', 'value' => false]);
         $this->assertFalse($payload['settings']['multisearch']);
 
         $report = test_fixture_users::make_instance();
         $this->assertSame([], $report->get_multisearch_filters());
         $this->assertNull($report->export_structure()['multisearch']);
-        $this->post('/configure/setting', $body + ['revision' => 15, 'name' => 'multisearch']);
+        $this->post('/webui/configure/setting', $body + ['revision' => 15, 'name' => 'multisearch']);
         $report = test_fixture_users::make_instance();
         $expected = ['auser:fullname', 'auser:username', 'auser:idnumber', 'auser:email', 'auser:id', 'auser:city'];
         $this->assertSame($expected, array_keys($report->get_multisearch_filters()));
         $this->assertSame('Find people', $report->export_structure()['multisearch']);
-        $this->post('/configure/setting', $body + ['revision' => 16, 'name' => 'multisearchlabel', 'text' => '']);
+        $this->post('/webui/configure/setting', $body + ['revision' => 16, 'name' => 'multisearchlabel', 'text' => '']);
         $this->assertSame('Search users', test_fixture_users::make_instance()->export_structure()['multisearch']);
     }
 
@@ -223,25 +223,25 @@ final class configure_test extends route_testcase {
             fn(array $entry): bool => $entry['selector'] === 'auser:timecreated'
         ));
 
-        $payload = $this->post('/configure/add', $body + ['revision' => 1, 'type' => 'column', 'selector' => 'auser:timecreated']);
+        $payload = $this->post('/webui/configure/add', $body + ['revision' => 1, 'type' => 'column', 'selector' => 'auser:timecreated']);
         $options = $entry($payload)['formatoptions'];
         $this->assertSame(['format'], array_column($options, 'name'));
         $this->assertSame('strftimedatetimeshort', $options[0]['default']);
         $this->assertNull($options[0]['value']);
         $this->assertCount(4, $options[0]['choices']);
 
-        $payload = $this->post('/configure/entry', $body + ['revision' => 2, 'type' => 'column', 'selector' => 'auser:timecreated',
+        $payload = $this->post('/webui/configure/entry', $body + ['revision' => 2, 'type' => 'column', 'selector' => 'auser:timecreated',
             'values' => ['format' => ['format' => 'strftimedatetime', 'other' => 'x']]]);
         $this->assertSame('strftimedatetime', $entry($payload)['formatoptions'][0]['value']);
 
-        $payload = $this->post('/configure/entry', $body + ['revision' => 3, 'type' => 'column', 'selector' => 'auser:timecreated',
+        $payload = $this->post('/webui/configure/entry', $body + ['revision' => 3, 'type' => 'column', 'selector' => 'auser:timecreated',
             'values' => ['format' => ['format' => 'strftimedate']]]);
         $this->assertNull($entry($payload)['formatoptions'][0]['value']);
 
-        $payload = $this->post('/configure/entry', $body + ['revision' => 4, 'type' => 'column', 'selector' => 'auser:timecreated',
+        $payload = $this->post('/webui/configure/entry', $body + ['revision' => 4, 'type' => 'column', 'selector' => 'auser:timecreated',
             'values' => ['format' => ['format' => 'strftimedaydatetime']]]);
         $this->assertSame('strftimedaydatetime', $entry($payload)['formatoptions'][0]['value']);
-        $payload = $this->post('/configure/entry', $body + ['revision' => 5, 'type' => 'column', 'selector' => 'auser:timecreated',
+        $payload = $this->post('/webui/configure/entry', $body + ['revision' => 5, 'type' => 'column', 'selector' => 'auser:timecreated',
             'values' => ['formatter' => 'date']]);
         $this->assertSame('date', $entry($payload)['formatter']);
         $this->assertNull($entry($payload)['formatoptions'][0]['value']);
@@ -252,21 +252,21 @@ final class configure_test extends route_testcase {
         $this->setAdminUser();
         $body = ['reportid' => $this->get_reportid()];
 
-        $payload = $this->post('/configure/filter', $body + ['selector' => 'auser:suspended']);
+        $payload = $this->post('/webui/configure/filter', $body + ['selector' => 'auser:suspended']);
         $this->assertSame('auser:suspended', $payload['filter']['id']);
         $this->assertSame('boolean', $payload['filter']['type']);
-        $this->assertNull($this->post('/configure/filter', $body + ['selector' => 'auser:allprofilefields'])['filter']);
-        $this->assertNull($this->post('/configure/filter', $body + ['selector' => 'auser:unknown'])['filter']);
+        $this->assertNull($this->post('/webui/configure/filter', $body + ['selector' => 'auser:allprofilefields'])['filter']);
+        $this->assertNull($this->post('/webui/configure/filter', $body + ['selector' => 'auser:unknown'])['filter']);
     }
 
     public function test_structure(): void {
         $this->setAdminUser();
         $body = ['reportid' => $this->get_reportid()];
 
-        $payload = $this->post('/report/structure', $body);
+        $payload = $this->post('/webui/report/structure', $body);
         $this->assertTrue($payload['structure']['configurable']);
-        $this->post('/configure/remove', $body + ['revision' => 1, 'type' => 'column', 'selector' => 'auser:suspended']);
-        $payload = $this->post('/report/structure', $body);
+        $this->post('/webui/configure/remove', $body + ['revision' => 1, 'type' => 'column', 'selector' => 'auser:suspended']);
+        $payload = $this->post('/webui/report/structure', $body);
         $this->assertNotContains('auser:suspended', array_column($payload['structure']['columns'], 'id'));
     }
 
@@ -278,18 +278,18 @@ final class configure_test extends route_testcase {
         role_assign($roleid, $user->id, \context_system::instance());
         $this->setUser($user);
 
-        $paths = ['/configure/load', '/configure/add', '/configure/remove', '/configure/move', '/configure/entry',
-            '/configure/setting', '/configure/filter'];
+        $paths = ['/webui/configure/load', '/webui/configure/add', '/webui/configure/remove', '/webui/configure/move', '/webui/configure/entry',
+            '/webui/configure/setting', '/webui/configure/filter'];
         foreach ($paths as $path) {
             $response = $this->process_api_request(
                 'POST',
                 $path,
-                ['HTTP_ACCEPT' => 'application/json', 'Content-Type' => 'application/json'],
+                ['HTTP_ACCEPT' => 'application/json', 'Content-Type' => 'application/json', 'X-Moodle-Sesskey' => sesskey()],
                 Utils::streamFor(json_encode($body + ['revision' => 1, 'type' => 'column', 'selector' => 'auser:email',
                     'position' => 0, 'name' => 'export'])),
             );
             $this->assertNotSame(200, $response->getStatusCode(), $path);
         }
-        $this->assertFalse($this->post('/report/structure', $body)['structure']['configurable']);
+        $this->assertFalse($this->post('/webui/report/structure', $body)['structure']['configurable']);
     }
 }

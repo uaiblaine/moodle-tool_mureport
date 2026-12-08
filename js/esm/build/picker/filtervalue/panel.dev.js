@@ -38,7 +38,7 @@ function Panel({ source, selected, strings, onPick, onClose }) {
       const body = { source: source.class, args: source.args, query, exclude: selected, page };
       let data = { rows: [], total: 0, page: 0, perpage: 1, overflow: false };
       try {
-        const response = await Fetch.performPost("tool_mureport", "picker/filtervalue/search", { body });
+        const response = await Fetch.performPost("tool_mureport", "webui/picker/filtervalue/search", { body });
         data = await response.json();
       } catch {
         data = { rows: [], total: 0, page: 0, perpage: 1, overflow: false };
