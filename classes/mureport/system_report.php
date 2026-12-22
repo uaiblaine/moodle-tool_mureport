@@ -33,7 +33,7 @@ use stdClass;
  * names [a-z][a-z0-9]*, scalar types only, nullable or default value means optional.
  *
  * Pages: make_instance() → require_access() → init_page() → render, routes: registry::make_report() →
- * require_access(); make_inspector() lists columns, filters and defaults without constraints.
+ * require_access(); make_definition() lists columns, filters and defaults without constraints.
  *
  * @package     tool_mureport
  * @copyright   2026 Petr Skoda
@@ -190,21 +190,27 @@ abstract class system_report extends base {
      * Require login and access, first report call of pages and routes.
      */
     final public function require_access(): void {
-        if ($this->is_inspectmode()) {
-            throw new coding_exception('Report inspector cannot be accessed');
+        if ($this->is_definition_only()) {
+            throw new coding_exception('Report definition cannot be accessed');
         }
         if (!static::is_available() || (registry::is_test_fixture(static::class) && !registry::is_test_site())) {
             throw new moodle_exception('error_reportnotavailable', 'tool_mureport');
         }
-        [$course, $cm] = $this->get_login_course();
         $ajax = defined('AJAX_SCRIPT') && AJAX_SCRIPT;
+        if (!$this->is_guest_allowed()) {
+            // Constraints must not be validated before login, invalid values would be revealed to anonymous users.
+            if (!isloggedin()) {
+                require_login(null, false, null, !$ajax, $ajax);
+            }
+            if (isguestuser()) {
+                throw new \core\exception\require_login_exception('Guests are not allowed');
+            }
+        }
+        [$course, $cm] = $this->get_login_course();
         if ($this->is_guest_allowed()) {
             require_course_login($course ?? get_site(), true, $cm, !$ajax, $ajax);
         } else {
             require_login($course, false, $cm, !$ajax, $ajax);
-            if (isguestuser()) {
-                throw new \core\exception\require_login_exception('Guests are not allowed');
-            }
         }
         $this->check_access();
     }
@@ -215,8 +221,8 @@ abstract class system_report extends base {
      * @return bool
      */
     final public function can_view(): bool {
-        if ($this->is_inspectmode()) {
-            throw new coding_exception('Report inspector cannot be accessed');
+        if ($this->is_definition_only()) {
+            throw new coding_exception('Report definition cannot be accessed');
         }
         if (!static::is_available() || (registry::is_test_fixture(static::class) && !registry::is_test_site())) {
             return false;
@@ -305,8 +311,8 @@ abstract class system_report extends base {
      * @return query
      */
     final public function get_query(): query {
-        if ($this->is_inspectmode()) {
-            throw new coding_exception('Report inspector cannot be accessed');
+        if ($this->is_definition_only()) {
+            throw new coding_exception('Report definition cannot be accessed');
         }
         return new query($this);
     }

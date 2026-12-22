@@ -23,7 +23,7 @@ use tool_mulib\local\sql;
 use core\exception\coding_exception;
 
 /**
- * Placeholder of a group or dynamic filters, inspector mode only.
+ * Placeholder of a group or dynamic filters, definition-only mode only.
  *
  * @package     tool_mureport
  * @copyright   2026 Petr Skoda

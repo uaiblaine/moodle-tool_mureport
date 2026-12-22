@@ -28,15 +28,15 @@ use tool_mureport\mureport\util\registry;
  */
 final class tool_mureport_generator extends component_generator_base {
     /**
-     * Returns inspector of system report given by class name or title.
+     * Returns definition of system report given by class name or title.
      *
      * @param string $report
      * @return system_report
      */
-    public function get_report_inspector(string $report): system_report {
+    public function get_report_definition(string $report): system_report {
         foreach (registry::get_system_report_classes() as $classname) {
             if ($classname === ltrim($report, '\\') || $classname::get_title() === $report) {
-                return registry::make_inspector((int)registry::get_system_report($classname)->id);
+                return registry::make_definition((int)registry::get_system_report($classname)->id);
             }
         }
         throw new coding_exception('Unknown system report: ' . $report);
@@ -69,12 +69,12 @@ final class tool_mureport_generator extends component_generator_base {
      */
     public function create_report_setting(array|stdClass $record): void {
         $record = (array)$record;
-        $inspector = $this->get_report_inspector($record['report']);
+        $definition = $this->get_report_definition($record['report']);
         $value = ($record['value'] ?? '') === '' ? null : $record['value'];
         if ($value !== null && overlay::get_setting_types()[$record['name']] === 'bool') {
             $value = (bool)$value;
         }
-        overlay::set_setting($inspector, $record['name'], $value, (int)$inspector->get_report_record()->revision);
+        overlay::set_setting($definition, $record['name'], $value, (int)$definition->get_report_record()->revision);
     }
 
     /**
@@ -87,14 +87,14 @@ final class tool_mureport_generator extends component_generator_base {
     private function append_entry(string $type, array $record): array {
         global $DB;
 
-        $inspector = $this->get_report_inspector($record['report']);
+        $definition = $this->get_report_definition($record['report']);
         $selector = $record['selector'];
-        $names = ($type === overlay::TYPE_COLUMN) ? $inspector->get_column_names() : $inspector->get_filter_names();
+        $names = ($type === overlay::TYPE_COLUMN) ? $definition->get_column_names() : $definition->get_filter_names();
         if (!in_array($selector, $names, true)) {
             throw new coding_exception('Unknown selector: ' . $selector);
         }
         $field = $type . 'sjson';
-        $reportrecord = $DB->get_record('tool_mureport_report', ['id' => $inspector->get_reportid()], '*', MUST_EXIST);
+        $reportrecord = $DB->get_record('tool_mureport_report', ['id' => $definition->get_reportid()], '*', MUST_EXIST);
         $entries = overlay::decode($reportrecord->$field, $type) ?? [];
         $entry = ['selector' => $selector];
         foreach (overlay::get_flags($type) as $flag => $default) {

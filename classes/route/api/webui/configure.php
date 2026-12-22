@@ -52,12 +52,12 @@ use tool_mulib\local\router\webui_scope;
 #[route(path: '/webui')]
 class configure {
     /**
-     * Make report inspector from request body and require configuration access.
+     * Make report definition from request body and require configuration access.
      *
      * @param array $body
      * @return system_report
      */
-    private static function get_inspector(array $body): system_report {
+    private static function get_definition(array $body): system_report {
         global $PAGE;
 
         if (!\core\session\manager::is_session_active() && !(defined('PHPUNIT_TEST') && PHPUNIT_TEST)) {
@@ -66,7 +66,7 @@ class configure {
         $context = \core\context\system::instance();
         require_capability('tool/mureport:managesystemreports', $context);
         $PAGE->set_context($context);
-        return registry::make_inspector((int)($body['reportid'] ?? 0));
+        return registry::make_definition((int)($body['reportid'] ?? 0));
     }
 
     /**
@@ -88,7 +88,7 @@ class configure {
      *
      * @param ServerRequestInterface $request
      * @param ResponseInterface $response
-     * @param callable $change function(system_report $inspector, array $body, int $revision): void
+     * @param callable $change function(system_report $definition, array $body, int $revision): void
      * @return payload_response
      */
     private static function change(
@@ -97,17 +97,17 @@ class configure {
         callable $change
     ): payload_response {
         $body = (array)$request->getParsedBody();
-        $inspector = self::get_inspector($body);
+        $definition = self::get_definition($body);
         $error = null;
         try {
-            $change($inspector, $body, (int)($body['revision'] ?? 0));
+            $change($definition, $body, (int)($body['revision'] ?? 0));
         } catch (moodle_exception $e) {
             if ($e->errorcode !== 'error_reportchanged') {
                 throw $e;
             }
             $error = get_string('error_reportchanged', 'tool_mureport');
         }
-        $payload = configuration::export($inspector) + ['error' => $error];
+        $payload = configuration::export($definition) + ['error' => $error];
         return new payload_response(payload: $payload, request: $request, response: $response);
     }
 
@@ -168,8 +168,8 @@ class configure {
     )]
     #[scopeset(new webui_scope())]
     public function add(ServerRequestInterface $request, ResponseInterface $response): payload_response {
-        return self::change($request, $response, function (system_report $inspector, array $body, int $revision): void {
-            overlay::add($inspector, self::get_type($body), (string)($body['selector'] ?? ''), $revision);
+        return self::change($request, $response, function (system_report $definition, array $body, int $revision): void {
+            overlay::add($definition, self::get_type($body), (string)($body['selector'] ?? ''), $revision);
         });
     }
 
@@ -200,8 +200,8 @@ class configure {
     )]
     #[scopeset(new webui_scope())]
     public function remove(ServerRequestInterface $request, ResponseInterface $response): payload_response {
-        return self::change($request, $response, function (system_report $inspector, array $body, int $revision): void {
-            overlay::remove($inspector, self::get_type($body), (string)($body['selector'] ?? ''), $revision);
+        return self::change($request, $response, function (system_report $definition, array $body, int $revision): void {
+            overlay::remove($definition, self::get_type($body), (string)($body['selector'] ?? ''), $revision);
         });
     }
 
@@ -232,9 +232,9 @@ class configure {
     )]
     #[scopeset(new webui_scope())]
     public function move(ServerRequestInterface $request, ResponseInterface $response): payload_response {
-        return self::change($request, $response, function (system_report $inspector, array $body, int $revision): void {
+        return self::change($request, $response, function (system_report $definition, array $body, int $revision): void {
             $selector = (string)($body['selector'] ?? '');
-            overlay::move($inspector, overlay::TYPE_COLUMN, $selector, (int)($body['position'] ?? 0), $revision);
+            overlay::move($definition, overlay::TYPE_COLUMN, $selector, (int)($body['position'] ?? 0), $revision);
         });
     }
 
@@ -266,11 +266,11 @@ class configure {
     )]
     #[scopeset(new webui_scope())]
     public function entry(ServerRequestInterface $request, ResponseInterface $response): payload_response {
-        return self::change($request, $response, function (system_report $inspector, array $body, int $revision): void {
+        return self::change($request, $response, function (system_report $definition, array $body, int $revision): void {
             $type = self::get_type($body);
             $selector = (string)($body['selector'] ?? '');
             $values = is_array($body['values'] ?? null) ? $body['values'] : [];
-            $allowed = overlay::get_selector_flags($inspector, $type, $selector);
+            $allowed = overlay::get_selector_flags($definition, $type, $selector);
             $changes = [];
             foreach ($allowed as $flag) {
                 if (array_key_exists($flag, $values)) {
@@ -281,19 +281,19 @@ class configure {
                 $changes['title'] = is_string($values['title']) ? $values['title'] : null;
             }
             if ($type === overlay::TYPE_COLUMN && array_key_exists('formatter', $values)) {
-                $choices = configuration::get_formatter_choices($inspector, $selector);
+                $choices = configuration::get_formatter_choices($definition, $selector);
                 $changes['formatter'] = is_string($values['formatter']) && isset($choices[$values['formatter']])
                     ? $values['formatter'] : null;
                 $changes['format'] = null;
             }
             if ($type === overlay::TYPE_COLUMN && array_key_exists('format', $values)) {
                 $formatter = array_key_exists('formatter', $changes) ? $changes['formatter']
-                    : configuration::get_entry_formatter($inspector, $selector);
-                $format = configuration::clean_format_options($inspector, $selector, $formatter, $values['format']);
+                    : configuration::get_entry_formatter($definition, $selector);
+                $format = configuration::clean_format_options($definition, $selector, $formatter, $values['format']);
                 $changes['format'] = $format ?: null;
             }
             if ($type === overlay::TYPE_FILTER) {
-                $filter = configuration::get_filter($inspector, $selector);
+                $filter = configuration::get_filter($definition, $selector);
                 if ($filter && array_key_exists('preset', $values)) {
                     $changes['preset'] = (bool)$values['preset'];
                 }
@@ -301,7 +301,7 @@ class configure {
                     $changes['presetvalue'] = $filter->clean_value($values['presetvalue']);
                 }
             }
-            overlay::update_entry($inspector, $type, $selector, $changes, $revision);
+            overlay::update_entry($definition, $type, $selector, $changes, $revision);
         });
     }
 
@@ -333,7 +333,7 @@ class configure {
     )]
     #[scopeset(new webui_scope())]
     public function setting(ServerRequestInterface $request, ResponseInterface $response): payload_response {
-        return self::change($request, $response, function (system_report $inspector, array $body, int $revision): void {
+        return self::change($request, $response, function (system_report $definition, array $body, int $revision): void {
             $name = (string)($body['name'] ?? '');
             $types = overlay::get_setting_types();
             if (!isset($types[$name])) {
@@ -344,7 +344,7 @@ class configure {
             } else {
                 $value = isset($body['value']) ? (bool)$body['value'] : null;
             }
-            overlay::set_setting($inspector, $name, $value, $revision);
+            overlay::set_setting($definition, $name, $value, $revision);
         });
     }
 
@@ -374,8 +374,8 @@ class configure {
     #[scopeset(new webui_scope())]
     public function filter(ServerRequestInterface $request, ResponseInterface $response): payload_response {
         $body = (array)$request->getParsedBody();
-        $inspector = self::get_inspector($body);
-        $filter = configuration::get_filter($inspector, (string)($body['selector'] ?? ''));
+        $definition = self::get_definition($body);
+        $filter = configuration::get_filter($definition, (string)($body['selector'] ?? ''));
         $payload = ['filter' => $filter ? $filter->export_for_ui() + ['group' => ''] : null];
         return new payload_response(payload: $payload, request: $request, response: $response);
     }

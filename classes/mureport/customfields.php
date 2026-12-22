@@ -187,7 +187,7 @@ final class customfields {
             return null;
         }
         if ($selector === self::PLACEHOLDER) {
-            if ($this->entity->is_inspectmode()) {
+            if ($this->entity->is_definition_only()) {
                 $title = new lang_string('allcustomfields', 'tool_mureport');
                 return [new column($this->entity->get_alias(), self::PLACEHOLDER, $title, column::TYPE_PLACEHOLDER)];
             }
@@ -215,7 +215,7 @@ final class customfields {
             return null;
         }
         if ($selector === self::PLACEHOLDER) {
-            if ($this->entity->is_inspectmode()) {
+            if ($this->entity->is_definition_only()) {
                 $title = new lang_string('allcustomfields', 'tool_mureport');
                 return [new filter\placeholder($this->entity->get_alias(), self::PLACEHOLDER, $title, '')];
             }

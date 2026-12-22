@@ -157,15 +157,15 @@ final class registry {
     }
 
     /**
-     * Make inspector of system report without constraints.
+     * Make definition of system report without constraints.
      *
      * @param int $reportid
      * @return system_report
      */
-    public static function make_inspector(int $reportid): system_report {
+    public static function make_definition(int $reportid): system_report {
         $record = self::get_system_report_record($reportid);
         $classname = $record->classname;
-        $report = $classname::make_inspector();
+        $report = $classname::make_definition();
         $report->set_report_record($record);
         return $report;
     }
