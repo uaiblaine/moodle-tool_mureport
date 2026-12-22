@@ -16,7 +16,7 @@ report (`system_report\test_fixture_users`).
 - Stored references are selectors owned by code: defaults, overlays and custom reports store selectors, code
   translates them into real columns and filters (renames, splits, groups); unknown selectors are skipped, a report
   never breaks on stored data, saved filters may lose a value at worst. No data upgrades for renamed items.
-- Definition never depends on constraints: `make_inspector()` lists what a report offers for editors and tests,
+- Definition never depends on constraints: `make_definition()` lists what a report offers for editors and tests,
   `make_instance()` adds constraints, viewer checks and dynamic columns at resolve time.
 - Query and presentation are separate: the engine produces a presentation-neutral result (keys, typed raw
   values), consumers only apply formatters (table, record view, charts, exports, blocks, schedules, web services).
@@ -122,7 +122,7 @@ formatter options and `requires()`, constraint classes, JSON contract of routes 
 - Next: other groups the same way (program items, certification periods, grade items); overlays add
   an item or the group placeholder, or remove the group and add items one by one (new items then stay out).
 - Dynamic columns from constraints are report selectors (placeholders) in the defaults, `define_columns()` expands
-  them at resolve time only when the constraints are present, otherwise they produce nothing; the inspector
+  them at resolve time only when the constraints are present, otherwise they produce nothing; the report definition
   shows the placeholder itself. Single expanded items are addressed by real id.
 - Data-dependent columns (pivot): headers from data resolved before the main query from restrictions and
   constraints only (stable while filtering), returned with the result, maximum number of columns declared.

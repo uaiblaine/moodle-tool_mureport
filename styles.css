@@ -148,6 +148,12 @@
     overflow: clip;
 }
 
+/* Horizontal scrolling makes the wrapper scrollable vertically too, a fraction of a pixel is enough for Firefox to scroll
+   the table instead of the page. Menus are rendered in the body, nothing gets cut off. */
+.tool_mureport-view .table-responsive {
+    overflow-y: hidden;
+}
+
 .tool_mureport-table {
     --tool-mureport-cell-font-size: 0.875rem;
     --tool-mureport-cell-line-height: 1.35;

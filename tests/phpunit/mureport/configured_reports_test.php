@@ -62,11 +62,11 @@ final class configured_reports_test extends \advanced_testcase {
             if ($constraints === null) {
                 continue;
             }
-            $inspector = $classname::make_inspector();
-            foreach ($inspector->get_column_names() as $selector) {
+            $definition = $classname::make_definition();
+            foreach ($definition->get_column_names() as $selector) {
                 $reportgenerator->create_report_column(['report' => $classname, 'selector' => $selector, 'checkcolumn' => 0, 'checkcell' => 0]);
             }
-            foreach ($inspector->get_filter_names() as $selector) {
+            foreach ($definition->get_filter_names() as $selector) {
                 $reportgenerator->create_report_filter(['report' => $classname, 'selector' => $selector, 'checkfilter' => 0]);
             }
 

@@ -484,12 +484,12 @@ class user extends entity {
     }
 
     /**
-     * All profile fields, placeholder in inspector mode.
+     * All profile fields, placeholder in definition-only mode.
      *
      * @return column[]
      */
     private function define_all_profile_field_columns(): array {
-        if ($this->is_inspectmode()) {
+        if ($this->is_definition_only()) {
             return [$this->create_placeholder_column('allprofilefields', new lang_string('allprofilefields', 'tool_mureport'))];
         }
         $columns = [];
@@ -582,12 +582,12 @@ class user extends entity {
     }
 
     /**
-     * All profile field filters, placeholder in inspector mode.
+     * All profile field filters, placeholder in definition-only mode.
      *
      * @return filter[]
      */
     private function define_all_profile_field_filters(): array {
-        if ($this->is_inspectmode()) {
+        if ($this->is_definition_only()) {
             return [$this->create_placeholder_filter('allprofilefields', new lang_string('allprofilefields', 'tool_mureport'))];
         }
         $filters = [];

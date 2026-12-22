@@ -48,30 +48,30 @@ final class entity_test extends \advanced_testcase {
         $classes = \core_component::get_component_classes_in_namespace('tool_mureport', 'mureport\entity');
         $this->assertNotEmpty($classes);
         foreach (array_keys($classes) as $classname) {
-            /** @var entity $inspector */
-            $inspector = new $classname('x');
-            $inspector->set_inspectmode(true);
-            foreach ($inspector->get_column_names() as $name) {
-                $columns = $inspector->get_selector_columns($name);
+            /** @var entity $definition */
+            $definition = new $classname('x');
+            $definition->set_definition_only(true);
+            foreach ($definition->get_column_names() as $name) {
+                $columns = $definition->get_selector_columns($name);
                 $this->assertSame(['x:' . $name], array_keys($columns));
-                $this->assertSame($columns['x:' . $name], $inspector->get_column($name));
+                $this->assertSame($columns['x:' . $name], $definition->get_column($name));
             }
-            foreach ($inspector->get_filter_names() as $name) {
-                $filters = $inspector->get_selector_filters($name);
+            foreach ($definition->get_filter_names() as $name) {
+                $filters = $definition->get_selector_filters($name);
                 $this->assertSame(['x:' . $name], array_keys($filters));
-                $this->assertSame($filters['x:' . $name], $inspector->get_filter($name));
+                $this->assertSame($filters['x:' . $name], $definition->get_filter($name));
             }
 
             /** @var entity $entity */
             $entity = new $classname('x');
-            $entity->set_inspectmode(false);
+            $entity->set_definition_only(false);
             foreach ($entity->get_column_names() as $name) {
                 $columns = $entity->get_selector_columns($name);
                 foreach ($columns as $id => $column) {
                     $this->assertFalse($column->is_placeholder());
                     $this->assertSame($id, $column->get_id());
                 }
-                if (!$inspector->get_column($name)->is_placeholder()) {
+                if (!$definition->get_column($name)->is_placeholder()) {
                     $this->assertSame(['x:' . $name], array_keys($columns));
                     $this->assertSame($columns['x:' . $name], $entity->get_column($name));
                 }
@@ -82,7 +82,7 @@ final class entity_test extends \advanced_testcase {
                     $this->assertFalse($filter->is_placeholder());
                     $this->assertSame($id, $filter->get_id());
                 }
-                if (!$inspector->get_filter($name)->is_placeholder()) {
+                if (!$definition->get_filter($name)->is_placeholder()) {
                     $this->assertSame(['x:' . $name], array_keys($filters));
                     $this->assertSame($filters['x:' . $name], $entity->get_filter($name));
                 }
@@ -99,8 +99,8 @@ final class entity_test extends \advanced_testcase {
                 $this->assertSame($expected, array_keys($entity->get_selector_filters('allprofilefields')));
                 $all = $entity->get_selector_columns('allprofilefields');
                 $this->assertSame($entity->get_column('profilefield:a'), $all['x:profilefield:a']);
-                $this->assertTrue($inspector->get_column('allprofilefields')->is_placeholder());
-                $this->assertTrue($inspector->get_filter('allprofilefields')->is_placeholder());
+                $this->assertTrue($definition->get_column('allprofilefields')->is_placeholder());
+                $this->assertTrue($definition->get_filter('allprofilefields')->is_placeholder());
             }
             try {
                 $entity->get_column('unknown');
@@ -115,7 +115,7 @@ final class entity_test extends \advanced_testcase {
                 $this->assertStringContainsString('Unknown filter: x:profilefield:unknown', $e->getMessage());
             }
             try {
-                $entity->set_inspectmode(true);
+                $entity->set_definition_only(true);
                 $this->fail('Exception expected');
             } catch (\core\exception\coding_exception $e) {
                 $this->assertStringContainsString('Entity is already in a report', $e->getMessage());

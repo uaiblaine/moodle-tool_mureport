@@ -38,6 +38,12 @@ $ADMIN->add('tool_mureport', new admin_externalpage(
     new core\url('/admin/tool/mureport/management/reports.php'),
     'tool/mureport:managesystemreports'
 ));
+$ADMIN->add('tool_mulib_mutask', new admin_externalpage(
+    'tool_mureport_mutaskqueue',
+    get_string('report_mutaskqueue', 'tool_mureport'),
+    new core\url('/admin/tool/mureport/management/mutask_queue.php'),
+    'tool/mulib:mutaskview'
+));
 if ($ADMIN->fulltree) {
     $settings->add(new admin_setting_configselect(
         'tool_mureport/userorder',

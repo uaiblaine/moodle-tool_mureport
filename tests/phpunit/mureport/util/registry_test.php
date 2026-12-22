@@ -96,7 +96,7 @@ final class registry_test extends \advanced_testcase {
         );
     }
 
-    public function test_sync_and_inspector(): void {
+    public function test_sync_and_definition(): void {
         global $DB;
         $this->resetAfterTest();
 
@@ -110,16 +110,16 @@ final class registry_test extends \advanced_testcase {
         $this->assertSame(count($classes), $DB->count_records('tool_mureport_report'));
 
         $reportid = (int)registry::get_system_report(test_fixture_users::class)->id;
-        $inspector = registry::make_inspector($reportid);
-        $this->assertInstanceOf(test_fixture_users::class, $inspector);
-        $this->assertTrue($inspector->is_inspectmode());
-        $this->assertSame($reportid, $inspector->get_reportid());
+        $definition = registry::make_definition($reportid);
+        $this->assertInstanceOf(test_fixture_users::class, $definition);
+        $this->assertTrue($definition->is_definition_only());
+        $this->assertSame($reportid, $definition->get_reportid());
         $report = registry::make_report($reportid, []);
-        $this->assertFalse($report->is_inspectmode());
+        $this->assertFalse($report->is_definition_only());
         $this->assertSame($reportid, $report->get_reportid());
 
         $this->expectException(\core\exception\invalid_parameter_exception::class);
-        registry::make_inspector(-1);
+        registry::make_definition(-1);
     }
 
     public function test_all_report_names_define(): void {
@@ -127,18 +127,18 @@ final class registry_test extends \advanced_testcase {
         $this->setAdminUser();
 
         foreach (registry::get_system_report_classes() as $classname) {
-            $inspector = $classname::make_inspector();
-            foreach ($inspector->get_column_names() as $selector) {
-                $this->assertSame([$selector], array_keys($inspector->get_selector_columns($selector)), $selector);
+            $definition = $classname::make_definition();
+            foreach ($definition->get_column_names() as $selector) {
+                $this->assertSame([$selector], array_keys($definition->get_selector_columns($selector)), $selector);
             }
-            foreach ($inspector->get_filter_names() as $selector) {
-                $this->assertSame([$selector], array_keys($inspector->get_selector_filters($selector)), $selector);
+            foreach ($definition->get_filter_names() as $selector) {
+                $this->assertSame([$selector], array_keys($definition->get_selector_filters($selector)), $selector);
             }
-            foreach ($inspector->get_default_column_selectors() as $entry) {
-                $this->assertNotEmpty($inspector->get_selector_columns($entry['selector']), $entry['selector']);
+            foreach ($definition->get_default_column_selectors() as $entry) {
+                $this->assertNotEmpty($definition->get_selector_columns($entry['selector']), $entry['selector']);
             }
-            foreach ($inspector->get_default_filter_selectors() as $entry) {
-                $this->assertNotEmpty($inspector->get_selector_filters($entry['selector']), $entry['selector']);
+            foreach ($definition->get_default_filter_selectors() as $entry) {
+                $this->assertNotEmpty($definition->get_selector_filters($entry['selector']), $entry['selector']);
             }
         }
     }

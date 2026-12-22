@@ -62,7 +62,7 @@ final class reports_test extends \advanced_testcase {
             'timecreated' => time(),
         ]);
         $userid = (int)registry::get_system_report(test_fixture_users::class)->id;
-        overlay::add(registry::make_inspector($userid), overlay::TYPE_FILTER, 'auser:lang', 1);
+        overlay::add(registry::make_definition($userid), overlay::TYPE_FILTER, 'auser:lang', 1);
 
         $report = reports::make_instance();
         $this->assertFalse($report->is_export_allowed());

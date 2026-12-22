@@ -39,10 +39,10 @@ $id = required_param('id', PARAM_INT);
 require_login();
 require_capability('tool/mureport:managesystemreports', context_system::instance());
 
-$inspector = registry::make_inspector($id);
+$definition = registry::make_definition($id);
 $url = new core\url('/admin/tool/mureport/management/configure.php', ['id' => $id]);
 admin_externalpage_setup('tool_mureport_reports', '', null, $url);
-$title = get_string('report_configureheading', 'tool_mureport', $inspector::get_title());
+$title = get_string('report_configureheading', 'tool_mureport', $definition::get_title());
 $PAGE->set_title($title);
 $PAGE->set_heading($title);
 $PAGE->navbar->add($title, $url);
@@ -58,6 +58,6 @@ $backlink = new core\output\action_link(
 );
 echo html_writer::div($OUTPUT->render($backlink), 'mb-3');
 
-echo $OUTPUT->render(new tool_mureport\output\report_configure($inspector));
+echo $OUTPUT->render(new tool_mureport\output\report_configure($definition));
 
 echo $OUTPUT->footer();

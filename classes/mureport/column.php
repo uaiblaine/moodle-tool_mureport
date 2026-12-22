@@ -44,7 +44,7 @@ final class column {
     public const TYPE_BOOLEAN = 'boolean';
     /** @var string value from a fixed list of options */
     public const TYPE_ENUMERATION = 'enumeration';
-    /** @var string placeholder of a group or dynamic columns, inspector mode only, no fields */
+    /** @var string placeholder of a group or dynamic columns, definition-only mode only, no fields */
     public const TYPE_PLACEHOLDER = 'placeholder';
     /** @var string menu of row actions, not sortable and not exported */
     public const TYPE_ACTIONS = 'actions';

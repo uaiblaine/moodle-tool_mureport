@@ -19,8 +19,8 @@ plugins add classes into the same family namespaces in their own component.
 ```
 tool_mureport\mureport\
   base                        shared definition base of system reports and datasources
-  system_report               + system_report\{test_fixture_users,reports}
-  entity                      + entity\{user,report}
+  system_report               + system_report\{test_fixture_users,reports,mutask_queue}
+  entity                      + entity\{user,report,mutask,mutask_entry}
   filter                      + filter\{text,email,number,select,checkboxes,picker,boolean,date}
   formatter                   + formatter\{text,integer,decimal,timestamp,boolean,enumeration,callback}
   export_value, writer        + writer\{xlsx,ods,csv,html,pdf}
@@ -50,10 +50,10 @@ tool_muprog\mureport\
   reusing other selectors call `get_selector_columns()`, so instances stay shared. Checks are closures
   evaluated by the report after definition: `set_available()` (site, no user, for example profile field cached
   and ready) and `set_allowed()` (viewer).
-- Placeholders (groups such as `allprofilefields`, dynamic columns from constraints): in inspector mode the
+- Placeholders (groups such as `allprofilefields`, dynamic columns from constraints): in definition-only mode the
   selector returns exactly one placeholder item named as the selector (`create_placeholder_column()`,
   `column::TYPE_PLACEHOLDER`, `filter\placeholder`), otherwise zero or more real items, never a placeholder.
-  Entities know the mode of their report (`is_inspectmode()`, set when the report adds the entity).
+  Entities know the mode of their report (`is_definition_only()`, set when the report adds the entity).
 - Entity aliases are real SQL aliases of the entity source (`[a-z][a-z0-9]*`, no SQL reserved words, the users
   report uses `auser`), helper tables of an entity use `alias_suffix`. Column and filter ids are `alias:name`.
 - One report instance through the whole lifecycle, nothing is called "state" or "reference": system reports have
@@ -61,7 +61,7 @@ tool_muprog\mureport\
   `from_constraints()`), pages do `$report = users::make_instance(); $report->require_access();
   $report->init_page();` (static `get_url()`, or the URL with constraint parameters for reports that need
   constraints, `get_url()` returns null for them) and render `output\report_full`, routes do `registry::make_report()` +
-  `require_access()`. `make_inspector()` makes the same report without constraints for listing selectors,
+  `require_access()`. `make_definition()` makes the same report without constraints for listing selectors,
   columns, filters and defaults (editors, tests); constraints, access, resolving and queries throw there.
   Reports implement protected `check_access()` (capabilities only, login is done) and optionally
   `get_context()` / `is_guest_allowed()`. Pages never call `require_login()` and never read `sfid` themselves;
@@ -220,8 +220,8 @@ tool_muprog\mureport\
   unknown selectors are skipped, preset filters, default sorting and multi-search flags of filters not
   supporting it are skipped (code defaults keep throwing). Editing is `util\overlay` single item operations with
   revision checks, `util\configuration::export()` is the editor data. Capability
-  `tool/mureport:managesystemreports`, editors use `registry::make_inspector($reportid)`; filter option callbacks
-  must work without constraints (inspector) for preset values.
+  `tool/mureport:managesystemreports`, editors use `registry::make_definition($reportid)`; filter option callbacks
+  must work without constraints (report definition) for preset values.
 - Report tools menu in the report footer (only with items): Configure report, Open configuration page, Show
   report SQL (`base::can_debug_sql()`: developer debugging and `moodle/site:config`, checked by the routes). The
   `/report/debugsql` route only builds the count and page SQL (`query::get_debug_sql()`, executable text from

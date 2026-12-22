@@ -314,13 +314,13 @@ final class base_test extends \advanced_testcase {
         $this->assertSame($syscontext->id, $report->get_constraint_context()->id);
     }
 
-    public function test_inspector(): void {
+    public function test_make_definition(): void {
         $this->resetAfterTest();
 
         require_once(__DIR__ . '/../fixtures/test_report.php');
-        $report = \tool_mureport\phpunit\fixtures\test_report::make_inspector();
-        $this->assertTrue($report->is_inspectmode());
-        $this->assertFalse(\tool_mureport\phpunit\fixtures\test_report::make_instance(userid: 2)->is_inspectmode());
+        $report = \tool_mureport\phpunit\fixtures\test_report::make_definition();
+        $this->assertTrue($report->is_definition_only());
+        $this->assertFalse(\tool_mureport\phpunit\fixtures\test_report::make_instance(userid: 2)->is_definition_only());
         $this->assertSame(['learner', 'allocator', 'manual'], $report->get_entity_aliases());
         $this->assertSame(
             ['learner:fullname', 'learner:email', 'allocator:fullname'],
@@ -343,7 +343,7 @@ final class base_test extends \advanced_testcase {
                 $report->$method();
                 $this->fail('Exception expected: ' . $method);
             } catch (\core\exception\coding_exception $e) {
-                $this->assertStringContainsString('inspector', $e->getMessage());
+                $this->assertStringContainsString('definition', $e->getMessage());
             }
         }
     }
@@ -352,7 +352,7 @@ final class base_test extends \advanced_testcase {
         $this->resetAfterTest();
 
         require_once(__DIR__ . '/../fixtures/presence_report.php');
-        $report = \tool_mureport\phpunit\fixtures\presence_report::make_inspector();
+        $report = \tool_mureport\phpunit\fixtures\presence_report::make_definition();
         $this->assertSame([
             ['selector' => 'auser:fullname', 'checkcolumn' => true, 'checkcell' => true, 'showtitle' => false],
             ['selector' => 'auser:email', 'checkcolumn' => true, 'checkcell' => true, 'showtitle' => false],

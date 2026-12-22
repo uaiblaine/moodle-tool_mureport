@@ -642,15 +642,15 @@ final class test_fixture_users_test extends \advanced_testcase {
         };
         $this->assertStringContainsString('badge', $cell());
 
-        $inspector = test_fixture_users::make_inspector();
-        $column = $inspector->get_selector_columns('auser:fullname')['auser:fullname'];
+        $definition = test_fixture_users::make_definition();
+        $column = $definition->get_selector_columns('auser:fullname')['auser:fullname'];
         $this->assertSame(['fullname', 'link', 'picturelink', 'picturelinkstatus'], array_keys($column->get_formatter_choices()));
         $this->assertSame('picturelinkstatus', $column->get_default_formatter_id());
-        $lastaccess = $inspector->get_selector_columns('auser:lastaccess')['auser:lastaccess'];
+        $lastaccess = $definition->get_selector_columns('auser:lastaccess')['auser:lastaccess'];
         $this->assertSame([], $lastaccess->get_formatter_choices());
-        $timecreated = $inspector->get_selector_columns('auser:timecreated')['auser:timecreated'];
+        $timecreated = $definition->get_selector_columns('auser:timecreated')['auser:timecreated'];
         $this->assertSame(['datetime', 'date'], array_keys($timecreated->get_formatter_choices()));
-        $this->assertSame([], $inspector->get_selector_columns('auser:email')['auser:email']->get_formatter_choices());
+        $this->assertSame([], $definition->get_selector_columns('auser:email')['auser:email']->get_formatter_choices());
 
         /** @var \tool_mureport_generator $generator */
         $generator = $this->getDataGenerator()->get_plugin_generator('tool_mureport');
@@ -675,7 +675,7 @@ final class test_fixture_users_test extends \advanced_testcase {
             return $rows[0]['cells']['auser:timecreated'];
         };
 
-        $column = test_fixture_users::make_inspector()->get_selector_columns('auser:timecreated')['auser:timecreated'];
+        $column = test_fixture_users::make_definition()->get_selector_columns('auser:timecreated')['auser:timecreated'];
         $options = $column->get_format_options();
         $this->assertSame(
             ['strftimedatetimeshort', 'strftimedatetime', 'strftimedaydatetime', 'strftimerecentfull'],
@@ -925,11 +925,11 @@ final class test_fixture_users_test extends \advanced_testcase {
         $reportgenerator->create_report_filter(['report' => 'Users test report', 'selector' => 'auser:profilefield:dept']);
         $reportgenerator->create_report_filter(['report' => 'Users test report', 'selector' => 'auser:allprofilefields']);
 
-        $inspector = test_fixture_users::make_inspector();
-        $placeholder = $inspector->get_selector_columns('auser:allprofilefields')['auser:allprofilefields'];
+        $definition = test_fixture_users::make_definition();
+        $placeholder = $definition->get_selector_columns('auser:allprofilefields')['auser:allprofilefields'];
         $this->assertTrue($placeholder->is_placeholder());
         $this->assertSame('All profile fields', $placeholder->get_title());
-        $this->assertTrue($inspector->get_selector_filters('auser:allprofilefields')['auser:allprofilefields']->is_placeholder());
+        $this->assertTrue($definition->get_selector_filters('auser:allprofilefields')['auser:allprofilefields']->is_placeholder());
 
         $report = test_fixture_users::make_instance();
         $this->assertSame([

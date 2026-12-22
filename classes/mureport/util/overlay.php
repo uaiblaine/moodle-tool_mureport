@@ -148,29 +148,29 @@ final class overlay {
     /**
      * Returns current settings changed by administrator.
      *
-     * @param system_report $inspector
+     * @param system_report $definition
      * @return array name => value
      */
-    public static function get_settings(system_report $inspector): array {
+    public static function get_settings(system_report $definition): array {
         global $DB;
-        $json = $DB->get_field('tool_mureport_report', 'settingsjson', ['id' => $inspector->get_reportid()], MUST_EXIST);
+        $json = $DB->get_field('tool_mureport_report', 'settingsjson', ['id' => $definition->get_reportid()], MUST_EXIST);
         return self::decode_settings($json);
     }
 
     /**
      * Change one setting, null returns it to the default from code.
      *
-     * @param system_report $inspector
+     * @param system_report $definition
      * @param string $name
      * @param mixed $value
      * @param int $revision
      */
-    public static function set_setting(system_report $inspector, string $name, mixed $value, int $revision): void {
+    public static function set_setting(system_report $definition, string $name, mixed $value, int $revision): void {
         $types = self::get_setting_types();
         if (!isset($types[$name])) {
             throw new coding_exception('Unknown report setting: ' . $name);
         }
-        $settings = self::get_settings($inspector);
+        $settings = self::get_settings($definition);
         if ($types[$name] === 'text') {
             $value = self::clean_title($value);
         }
@@ -180,7 +180,7 @@ final class overlay {
             $settings[$name] = $types[$name] === 'bool' ? (bool)$value : $value;
         }
         $json = $settings ? json_encode($settings, JSON_THROW_ON_ERROR) : null;
-        self::update($inspector, ['settingsjson' => $json], $revision);
+        self::update($definition, ['settingsjson' => $json], $revision);
     }
 
     /**
@@ -235,86 +235,86 @@ final class overlay {
     /**
      * Returns current list of report, configured or code defaults.
      *
-     * @param system_report $inspector
+     * @param system_report $definition
      * @param string $type
      * @return array list of entries as returned by decode()
      */
-    public static function get_entries(system_report $inspector, string $type): array {
-        $entries = self::decode(self::load($inspector, $type), $type);
+    public static function get_entries(system_report $definition, string $type): array {
+        $entries = self::decode(self::load($definition, $type), $type);
         if ($entries !== null) {
             return $entries;
         }
         if ($type === self::TYPE_COLUMN) {
             return array_map(
                 fn(array $entry): array => $entry + ['title' => null, 'formatter' => null, 'format' => null],
-                $inspector->get_default_column_selectors()
+                $definition->get_default_column_selectors()
             );
         }
-        $presets = $inspector->get_default_preset_filters();
+        $presets = $definition->get_default_preset_filters();
         return array_map(fn(array $entry): array => $entry + [
             'title' => null,
             'preset' => array_key_exists($entry['selector'], $presets),
             'presetvalue' => $presets[$entry['selector']] ?? null,
-        ], $inspector->get_default_filter_selectors());
+        ], $definition->get_default_filter_selectors());
     }
 
     /**
      * Is the list configured?
      *
-     * @param system_report $inspector
+     * @param system_report $definition
      * @param string $type
      * @return bool
      */
-    public static function is_configured(system_report $inspector, string $type): bool {
-        return self::load($inspector, $type) !== null;
+    public static function is_configured(system_report $definition, string $type): bool {
+        return self::load($definition, $type) !== null;
     }
 
     /**
      * Load current stored list, never cached.
      *
-     * @param system_report $inspector
+     * @param system_report $definition
      * @param string $type
      * @return string|null
      */
-    private static function load(system_report $inspector, string $type): ?string {
+    private static function load(system_report $definition, string $type): ?string {
         global $DB;
-        return $DB->get_field('tool_mureport_report', self::get_field($type), ['id' => $inspector->get_reportid()], MUST_EXIST);
+        return $DB->get_field('tool_mureport_report', self::get_field($type), ['id' => $definition->get_reportid()], MUST_EXIST);
     }
 
     /**
      * Returns selectors that may be added to the list.
      *
-     * @param system_report $inspector
+     * @param system_report $definition
      * @param string $type
      * @return string[]
      */
-    public static function get_addable_selectors(system_report $inspector, string $type): array {
-        $used = array_column(self::get_entries($inspector, $type), 'selector');
-        $names = ($type === self::TYPE_COLUMN) ? $inspector->get_column_names() : $inspector->get_filter_names();
+    public static function get_addable_selectors(system_report $definition, string $type): array {
+        $used = array_column(self::get_entries($definition, $type), 'selector');
+        $names = ($type === self::TYPE_COLUMN) ? $definition->get_column_names() : $definition->get_filter_names();
         return array_values(array_diff($names, $used));
     }
 
     /**
      * Returns title of selector, null for unknown selectors.
      *
-     * @param system_report $inspector
+     * @param system_report $definition
      * @param string $type
      * @param string $selector
      * @return string|null
      */
-    public static function get_selector_title(system_report $inspector, string $type, string $selector): ?string {
+    public static function get_selector_title(system_report $definition, string $type, string $selector): ?string {
         if ($type === self::TYPE_COLUMN) {
-            $items = $inspector->get_selector_columns($selector);
+            $items = $definition->get_selector_columns($selector);
         } else {
-            $items = $inspector->get_selector_filters($selector);
+            $items = $definition->get_selector_filters($selector);
         }
         $item = $items[$selector] ?? reset($items);
         if (!$item) {
             return null;
         }
-        $entity = $inspector->get_entity($item->get_alias());
+        $entity = $definition->get_entity($item->get_alias());
         $title = $item->get_title();
-        if (count($inspector->get_entity_aliases()) > 1) {
+        if (count($definition->get_entity_aliases()) > 1) {
             $a = (object)['entity' => $entity->get_title(), 'title' => $title];
             $title = get_string('ui_qualifiedtitle', 'tool_mureport', $a);
         }
@@ -324,22 +324,22 @@ final class overlay {
     /**
      * Returns names of flags that apply to selector, actions columns have only showtitle.
      *
-     * @param system_report $inspector
+     * @param system_report $definition
      * @param string $type
      * @param string $selector
      * @return string[]
      */
-    public static function get_selector_flags(system_report $inspector, string $type, string $selector): array {
+    public static function get_selector_flags(system_report $definition, string $type, string $selector): array {
         $flags = array_keys(self::get_flags($type));
         if ($type === self::TYPE_FILTER) {
-            foreach ($inspector->get_selector_filters($selector) as $filter) {
+            foreach ($definition->get_selector_filters($selector) as $filter) {
                 if ($filter->supports_multisearch()) {
                     return $flags;
                 }
             }
             return array_values(array_diff($flags, ['multisearch']));
         }
-        $items = $inspector->get_selector_columns($selector);
+        $items = $definition->get_selector_columns($selector);
         $item = $items[$selector] ?? reset($items);
         if ($item && $item->is_actions()) {
             return ['showtitle'];
@@ -350,22 +350,22 @@ final class overlay {
     /**
      * Add selector, columns at the end of list, filters at their place in the order of filter names.
      *
-     * @param system_report $inspector
+     * @param system_report $definition
      * @param string $type
      * @param string $selector
      * @param int $revision revision the change is based on
      */
-    public static function add(system_report $inspector, string $type, string $selector, int $revision): void {
-        if (!in_array($selector, self::get_addable_selectors($inspector, $type), true)) {
+    public static function add(system_report $definition, string $type, string $selector, int $revision): void {
+        if (!in_array($selector, self::get_addable_selectors($definition, $type), true)) {
             throw new coding_exception('Selector cannot be added: ' . $selector);
         }
-        $entries = self::get_entries($inspector, $type);
+        $entries = self::get_entries($definition, $type);
         $entry = ['selector' => $selector] + self::get_flags($type) + ['title' => null];
         if ($type === self::TYPE_COLUMN) {
             $entries[] = $entry + ['formatter' => null, 'format' => null];
         } else {
             $entry += ['preset' => false, 'presetvalue' => null];
-            $order = array_flip($inspector->get_filter_names());
+            $order = array_flip($definition->get_filter_names());
             $position = count($entries);
             foreach ($entries as $index => $other) {
                 if (isset($order[$other['selector']]) && $order[$other['selector']] > $order[$selector]) {
@@ -375,35 +375,35 @@ final class overlay {
             }
             array_splice($entries, $position, 0, [$entry]);
         }
-        self::save($inspector, $type, $entries, $revision);
+        self::save($definition, $type, $entries, $revision);
     }
 
     /**
      * Remove selector from list.
      *
-     * @param system_report $inspector
+     * @param system_report $definition
      * @param string $type
      * @param string $selector
      * @param int $revision
      */
-    public static function remove(system_report $inspector, string $type, string $selector, int $revision): void {
-        $entries = self::get_entries($inspector, $type);
+    public static function remove(system_report $definition, string $type, string $selector, int $revision): void {
+        $entries = self::get_entries($definition, $type);
         $index = self::find($entries, $selector);
         unset($entries[$index]);
-        self::save($inspector, $type, array_values($entries), $revision);
+        self::save($definition, $type, array_values($entries), $revision);
     }
 
     /**
      * Move selector to position in list.
      *
-     * @param system_report $inspector
+     * @param system_report $definition
      * @param string $type
      * @param string $selector
      * @param int $position new index, limited to the list
      * @param int $revision
      */
-    public static function move(system_report $inspector, string $type, string $selector, int $position, int $revision): void {
-        $entries = self::get_entries($inspector, $type);
+    public static function move(system_report $definition, string $type, string $selector, int $position, int $revision): void {
+        $entries = self::get_entries($definition, $type);
         $index = self::find($entries, $selector);
         $position = max(0, min($position, count($entries) - 1));
         if ($position === $index) {
@@ -411,7 +411,7 @@ final class overlay {
         }
         $entry = array_splice($entries, $index, 1);
         array_splice($entries, $position, 0, $entry);
-        self::save($inspector, $type, $entries, $revision);
+        self::save($definition, $type, $entries, $revision);
     }
 
     /**
@@ -419,7 +419,7 @@ final class overlay {
      *
      * Preset values are stored as given, reports ignore values their filters reject.
      *
-     * @param system_report $inspector
+     * @param system_report $definition
      * @param string $type
      * @param string $selector
      * @param array $values flag => bool, 'title' => custom title template or null,
@@ -428,13 +428,13 @@ final class overlay {
      * @param int $revision
      */
     public static function update_entry(
-        system_report $inspector,
+        system_report $definition,
         string $type,
         string $selector,
         array $values,
         int $revision
     ): void {
-        $entries = self::get_entries($inspector, $type);
+        $entries = self::get_entries($definition, $type);
         $index = self::find($entries, $selector);
         foreach (self::get_flags($type) as $flag => $default) {
             if (array_key_exists($flag, $values)) {
@@ -461,17 +461,17 @@ final class overlay {
                 $entries[$index]['presetvalue'] = null;
             }
         }
-        self::save($inspector, $type, $entries, $revision);
+        self::save($definition, $type, $entries, $revision);
     }
 
     /**
      * Return lists to code defaults.
      *
-     * @param system_report $inspector
+     * @param system_report $definition
      * @param int $revision
      * @param string|null $type list type, 'setting' for settings, null means everything
      */
-    public static function reset(system_report $inspector, int $revision, ?string $type = null): void {
+    public static function reset(system_report $definition, int $revision, ?string $type = null): void {
         if ($type === null) {
             $fields = ['columnsjson' => null, 'filtersjson' => null, 'settingsjson' => null];
         } else if ($type === 'setting') {
@@ -479,7 +479,7 @@ final class overlay {
         } else {
             $fields = [self::get_field($type) => null];
         }
-        self::update($inspector, $fields, $revision);
+        self::update($definition, $fields, $revision);
     }
 
     /**
@@ -501,27 +501,27 @@ final class overlay {
     /**
      * Store list.
      *
-     * @param system_report $inspector
+     * @param system_report $definition
      * @param string $type
      * @param array $entries
      * @param int $revision
      */
-    private static function save(system_report $inspector, string $type, array $entries, int $revision): void {
+    private static function save(system_report $definition, string $type, array $entries, int $revision): void {
         $json = json_encode(array_values($entries), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
-        self::update($inspector, [self::get_field($type) => $json], $revision);
+        self::update($definition, [self::get_field($type) => $json], $revision);
     }
 
     /**
      * Update report record when revision matches.
      *
-     * @param system_report $inspector
+     * @param system_report $definition
      * @param array $fields
      * @param int $revision
      */
-    private static function update(system_report $inspector, array $fields, int $revision): void {
+    private static function update(system_report $definition, array $fields, int $revision): void {
         global $DB;
 
-        $reportid = $inspector->get_reportid();
+        $reportid = $definition->get_reportid();
         if ((int)$DB->get_field('tool_mureport_report', 'revision', ['id' => $reportid], MUST_EXIST) !== $revision) {
             throw new moodle_exception('error_reportchanged', 'tool_mureport');
         }

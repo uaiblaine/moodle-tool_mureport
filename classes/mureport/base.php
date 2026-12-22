@@ -29,7 +29,7 @@ use stdClass;
 /**
  * Report definition shared by system reports and datasources.
  *
- * Instances are made by make_instance() of the report class with constraints, or by make_inspector()
+ * Instances are made by make_instance() of the report class with constraints, or by make_definition()
  * without constraints for listing what the report offers. The constructor calls define(), columns and
  * filters are created from selectors when the report is resolved for the current user and constraints.
  *
@@ -53,8 +53,8 @@ abstract class base {
         'using', 'values', 'variadic', 'verbose', 'when', 'where', 'window', 'with',
     ];
 
-    /** @var bool inspector mode, no constraints, no checks and no queries */
-    private bool $inspectmode;
+    /** @var bool definition-only mode, no constraints, no checks and no queries */
+    private bool $definitiononly;
     /** @var array|null constraint values, name => scalar or null */
     private ?array $constraints = null;
     /** @var array records loaded by get_cached_record() and get_constraint_record(), table => id => record or null */
@@ -117,12 +117,12 @@ abstract class base {
     private ?\Closure $rowtemplatedata = null;
 
     /**
-     * Constructor, use make_instance() of the report class or make_inspector().
+     * Constructor, use make_instance() of the report class or make_definition().
      *
-     * @param bool $inspectmode
+     * @param bool $definitiononly
      */
-    final protected function __construct(bool $inspectmode) {
-        $this->inspectmode = $inspectmode;
+    final protected function __construct(bool $definitiononly) {
+        $this->definitiononly = $definitiononly;
         $this->define();
         if ($this->mainalias === null) {
             throw new coding_exception('Report has no main entity');
@@ -130,11 +130,11 @@ abstract class base {
     }
 
     /**
-     * Make report inspector without constraints, it lists columns, filters and defaults only.
+     * Make report definition without constraints, it lists columns, filters and defaults only.
      *
      * @return static
      */
-    final public static function make_inspector(): static {
+    final public static function make_definition(): static {
         return new static(true);
     }
 
@@ -160,12 +160,12 @@ abstract class base {
     }
 
     /**
-     * Is this an inspector without constraints?
+     * Is this a report definition without constraints?
      *
      * @return bool
      */
-    final public function is_inspectmode(): bool {
-        return $this->inspectmode;
+    final public function is_definition_only(): bool {
+        return $this->definitiononly;
     }
 
     /**
@@ -175,7 +175,7 @@ abstract class base {
      */
     final public function get_constraints(): array {
         if ($this->constraints === null) {
-            throw new coding_exception('Constraints are not available in inspector mode and in define()');
+            throw new coding_exception('Constraints are not available in definition-only mode and in define()');
         }
         return $this->constraints;
     }
@@ -275,15 +275,15 @@ abstract class base {
      *
      * @param bool $placeholder item is a placeholder
      * @param bool $named item name is the selector
-     * @param bool $inspectmode
+     * @param bool $definitiononly
      * @param string $selector for error messages
      */
-    public static function validate_placeholder(bool $placeholder, bool $named, bool $inspectmode, string $selector): void {
+    public static function validate_placeholder(bool $placeholder, bool $named, bool $definitiononly, string $selector): void {
         if (!$placeholder) {
             return;
         }
-        if (!$inspectmode) {
-            throw new coding_exception('Placeholder outside of inspector mode: ' . $selector);
+        if (!$definitiononly) {
+            throw new coding_exception('Placeholder outside of definition-only mode: ' . $selector);
         }
         if (!$named) {
             throw new coding_exception('Placeholder must be named as its selector: ' . $selector);
@@ -308,8 +308,8 @@ abstract class base {
         if ($this->restricted) {
             return;
         }
-        if ($this->inspectmode) {
-            throw new coding_exception('Report inspector cannot be resolved');
+        if ($this->definitiononly) {
+            throw new coding_exception('Report definition cannot be resolved');
         }
         $this->restricted = true;
         $this->apply_constraints();
@@ -375,8 +375,8 @@ abstract class base {
         if ($this->resolved) {
             return;
         }
-        if ($this->inspectmode) {
-            throw new coding_exception('Report inspector cannot be resolved');
+        if ($this->definitiononly) {
+            throw new coding_exception('Report definition cannot be resolved');
         }
         $this->resolved = true;
         $strict = !$this->is_configured();
@@ -485,7 +485,7 @@ abstract class base {
         if ($this->mainalias !== null) {
             throw new coding_exception('Main entity is already set');
         }
-        $entity->set_inspectmode($this->inspectmode);
+        $entity->set_definition_only($this->definitiononly);
         $this->mainalias = $entity->get_alias();
         $this->entities[$this->mainalias] = [
             'entity' => $entity,
@@ -510,7 +510,7 @@ abstract class base {
         if (!isset($this->entities[$join->parentalias])) {
             throw new coding_exception('Unknown parent alias: ' . $join->parentalias);
         }
-        $entity->set_inspectmode($this->inspectmode);
+        $entity->set_definition_only($this->definitiononly);
         $this->entities[$alias] = [
             'entity' => $entity,
             'join' => $join,
@@ -829,7 +829,7 @@ abstract class base {
      *
      * Selectors alias:name are passed to entities, reports override this for their own selectors
      * and for changes of entity columns, unknown selectors return no columns. Placeholders return one
-     * placeholder column with id = selector in inspector mode, zero or more real columns otherwise.
+     * placeholder column with id = selector in definition-only mode, zero or more real columns otherwise.
      *
      * @param string $selector
      * @return column[]
@@ -874,7 +874,7 @@ abstract class base {
                     throw new coding_exception('Invalid column of selector: ' . $selector);
                 }
                 $named = $column->get_id() === $selector;
-                self::validate_placeholder($column->is_placeholder(), $named, $this->inspectmode, $selector);
+                self::validate_placeholder($column->is_placeholder(), $named, $this->definitiononly, $selector);
                 foreach ($column->get_aliases() as $alias) {
                     $this->get_entity($alias);
                 }
@@ -902,7 +902,7 @@ abstract class base {
                     throw new coding_exception('Invalid filter of selector: ' . $selector);
                 }
                 $named = $filter->get_id() === $selector;
-                self::validate_placeholder($filter->is_placeholder(), $named, $this->inspectmode, $selector);
+                self::validate_placeholder($filter->is_placeholder(), $named, $this->definitiononly, $selector);
                 foreach ($filter->get_aliases() as $alias) {
                     $this->get_entity($alias);
                 }

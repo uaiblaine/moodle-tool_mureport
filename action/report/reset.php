@@ -39,8 +39,8 @@ require_login();
 $context = context_system::instance();
 require_capability('tool/mureport:managesystemreports', $context);
 
-$inspector = registry::make_inspector($id);
-$record = $inspector->get_report_record();
+$definition = registry::make_definition($id);
+$record = $definition->get_report_record();
 if ($type !== null && $type !== 'setting') {
     overlay::get_flags($type);
 }
@@ -67,15 +67,15 @@ $handler = handler::from_request();
 if ($type === null) {
     $configured = $record->columnsjson !== null || $record->filtersjson !== null || $record->settingsjson !== null;
 } else if ($type === 'setting') {
-    $configured = (bool)overlay::get_settings($inspector);
+    $configured = (bool)overlay::get_settings($definition);
 } else {
-    $configured = overlay::is_configured($inspector, $type);
+    $configured = overlay::is_configured($definition, $type);
 }
 if (!$configured) {
     $handler->submitted($returnurl, ['changed' => 'rows']);
 }
 
-$current = ['title' => $inspector::get_title(), 'revision' => $record->revision];
+$current = ['title' => $definition::get_title(), 'revision' => $record->revision];
 $form = new \tool_mureport\local\form\report_reset($currenturl, $current, ['type' => $type]);
 
 if ($form->is_cancelled()) {
@@ -83,7 +83,7 @@ if ($form->is_cancelled()) {
 }
 
 if ($data = $form->get_data()) {
-    overlay::reset($inspector, (int)$data->revision, $type);
+    overlay::reset($definition, (int)$data->revision, $type);
     $handler->submitted($returnurl, ['changed' => 'rows']);
 }
 

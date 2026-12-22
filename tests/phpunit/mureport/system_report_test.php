@@ -173,6 +173,41 @@ final class system_report_test extends \advanced_testcase {
         $this->assertTrue(test_report::make_instance(userid: $user->id, guests: true)->can_view());
     }
 
+    public function test_require_access_before_constraints(): void {
+        $user = $this->getDataGenerator()->create_user();
+
+        // Anonymous users must not be able to tell valid and invalid constraints apart.
+        $this->setUser(null);
+        foreach ([$user->id, -1] as $userid) {
+            try {
+                test_report::make_instance(userid: $userid)->require_access();
+                $this->fail('Exception expected');
+            } catch (\core\exception\moodle_exception $ex) {
+                $this->assertSame(\core\exception\moodle_exception::class, get_class($ex));
+                $this->assertStringContainsString('Unsupported redirect detected', $ex->getMessage());
+            }
+        }
+
+        $this->setGuestUser();
+        foreach ([$user->id, -1] as $userid) {
+            try {
+                test_report::make_instance(userid: $userid)->require_access();
+                $this->fail('Exception expected');
+            } catch (\core\exception\moodle_exception $ex) {
+                $this->assertInstanceOf(\core\exception\require_login_exception::class, $ex);
+            }
+        }
+
+        // Invalid constraints are reported to logged-in users only.
+        $this->setUser($user);
+        try {
+            test_report::make_instance(userid: -1)->require_access();
+            $this->fail('Exception expected');
+        } catch (\core\exception\moodle_exception $ex) {
+            $this->assertInstanceOf(\dml_missing_record_exception::class, $ex);
+        }
+    }
+
     public function test_definition(): void {
         $report = test_report::make_instance(userid: 2);
         $this->assertSame(['learner:fullname', 'learner:email', 'allocator:fullname'], array_keys($report->get_columns()));

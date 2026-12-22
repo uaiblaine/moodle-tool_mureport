@@ -34,11 +34,11 @@ final class report_configure implements renderable, templatable {
     /**
      * Constructor.
      *
-     * @param system_report $inspector report inspector, configuration access was verified
+     * @param system_report $definition report definition, configuration access was verified
      */
     public function __construct(
-        /** @var system_report report inspector */
-        private readonly system_report $inspector,
+        /** @var system_report report definition */
+        private readonly system_report $definition,
     ) {
     }
 
@@ -74,7 +74,7 @@ final class report_configure implements renderable, templatable {
     public function export_for_template(renderer_base $output): array {
         return [
             'uniqid' => 'tool_mureport_configure_' . random_string(8),
-            'reportid' => $this->inspector->get_reportid(),
+            'reportid' => $this->definition->get_reportid(),
             'strings' => json_encode(self::get_strings()),
         ];
     }

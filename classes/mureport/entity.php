@@ -36,8 +36,8 @@ abstract class entity {
     private array $columns = [];
     /** @var array defined filters, selector => filter[] */
     private array $filters = [];
-    /** @var bool|null inspector mode of the report, null before the entity is added to a report */
-    private ?bool $inspectmode = null;
+    /** @var bool|null definition-only mode of the report, null before the entity is added to a report */
+    private ?bool $definitiononly = null;
     /** @var lang_string|string|null title of this entity in the report, null means default title */
     private lang_string|string|null $title = null;
 
@@ -63,27 +63,27 @@ abstract class entity {
     }
 
     /**
-     * Set inspector mode of the report, called when the entity is added to a report.
+     * Set definition-only mode of the report, called when the entity is added to a report.
      *
-     * @param bool $inspectmode
+     * @param bool $definitiononly
      */
-    final public function set_inspectmode(bool $inspectmode): void {
-        if ($this->inspectmode !== null) {
+    final public function set_definition_only(bool $definitiononly): void {
+        if ($this->definitiononly !== null) {
             throw new coding_exception('Entity is already in a report: ' . $this->alias);
         }
-        $this->inspectmode = $inspectmode;
+        $this->definitiononly = $definitiononly;
     }
 
     /**
-     * Is the report an inspector without constraints?
+     * Is the report a definition without constraints?
      *
      * @return bool
      */
-    final public function is_inspectmode(): bool {
-        if ($this->inspectmode === null) {
+    final public function is_definition_only(): bool {
+        if ($this->definitiononly === null) {
             throw new coding_exception('Entity is not in a report: ' . $this->alias);
         }
-        return $this->inspectmode;
+        return $this->definitiononly;
     }
 
     /**
@@ -166,7 +166,7 @@ abstract class entity {
      *
      * Selector is usually a column name; groups return all their columns, old names of renamed columns
      * return the new column (reuse other selectors through get_selector_columns()). Placeholders return
-     * one placeholder column named as the selector in inspector mode and zero or more real columns otherwise.
+     * one placeholder column named as the selector in definition-only mode and zero or more real columns otherwise.
      *
      * @param string $selector
      * @return column[] empty for unknown selectors
@@ -245,7 +245,7 @@ abstract class entity {
     }
 
     /**
-     * Create placeholder column, returned for placeholder selectors in inspector mode only.
+     * Create placeholder column, returned for placeholder selectors in definition-only mode only.
      *
      * @param string $name
      * @param lang_string|string $title
@@ -256,7 +256,7 @@ abstract class entity {
     }
 
     /**
-     * Create placeholder filter, returned for placeholder selectors in inspector mode only.
+     * Create placeholder filter, returned for placeholder selectors in definition-only mode only.
      *
      * @param string $name
      * @param lang_string|string $title
@@ -282,7 +282,7 @@ abstract class entity {
                 base::validate_placeholder(
                     $column->is_placeholder(),
                     $column->get_name() === $selector,
-                    $this->is_inspectmode(),
+                    $this->is_definition_only(),
                     $this->alias . ':' . $selector
                 );
                 $columns[$column->get_id()] = $column;
@@ -308,7 +308,7 @@ abstract class entity {
                 base::validate_placeholder(
                     $filter->is_placeholder(),
                     $filter->get_name() === $selector,
-                    $this->is_inspectmode(),
+                    $this->is_definition_only(),
                     $this->alias . ':' . $selector
                 );
                 $filters[$filter->get_id()] = $filter;

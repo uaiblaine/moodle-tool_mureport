@@ -96,28 +96,28 @@ final class overlay_test extends \advanced_testcase {
         $this->setAdminUser();
 
         $reportid = (int)registry::get_system_report(test_fixture_users::class)->id;
-        $inspector = registry::make_inspector($reportid);
-        $this->assertFalse(overlay::is_configured($inspector, overlay::TYPE_COLUMN));
-        $defaults = array_column($inspector->get_default_column_selectors(), 'selector');
-        $this->assertSame($defaults, array_column(overlay::get_entries($inspector, overlay::TYPE_COLUMN), 'selector'));
-        $this->assertContains('auser:email', overlay::get_addable_selectors($inspector, overlay::TYPE_COLUMN));
-        $this->assertNotContains('auser:fullname', overlay::get_addable_selectors($inspector, overlay::TYPE_COLUMN));
-        $this->assertSame('Full name', overlay::get_selector_title($inspector, overlay::TYPE_COLUMN, 'auser:fullname'));
-        $this->assertSame('All profile fields', overlay::get_selector_title($inspector, overlay::TYPE_COLUMN, 'auser:allprofilefields'));
-        $this->assertNull(overlay::get_selector_title($inspector, overlay::TYPE_COLUMN, 'auser:unknown'));
+        $definition = registry::make_definition($reportid);
+        $this->assertFalse(overlay::is_configured($definition, overlay::TYPE_COLUMN));
+        $defaults = array_column($definition->get_default_column_selectors(), 'selector');
+        $this->assertSame($defaults, array_column(overlay::get_entries($definition, overlay::TYPE_COLUMN), 'selector'));
+        $this->assertContains('auser:email', overlay::get_addable_selectors($definition, overlay::TYPE_COLUMN));
+        $this->assertNotContains('auser:fullname', overlay::get_addable_selectors($definition, overlay::TYPE_COLUMN));
+        $this->assertSame('Full name', overlay::get_selector_title($definition, overlay::TYPE_COLUMN, 'auser:fullname'));
+        $this->assertSame('All profile fields', overlay::get_selector_title($definition, overlay::TYPE_COLUMN, 'auser:allprofilefields'));
+        $this->assertNull(overlay::get_selector_title($definition, overlay::TYPE_COLUMN, 'auser:unknown'));
 
-        overlay::add($inspector, overlay::TYPE_COLUMN, 'auser:email', 1);
-        $inspector = registry::make_inspector($reportid);
-        $this->assertTrue(overlay::is_configured($inspector, overlay::TYPE_COLUMN));
-        $this->assertFalse(overlay::is_configured($inspector, overlay::TYPE_FILTER));
-        $this->assertSame(array_merge($defaults, ['auser:email']), array_column(overlay::get_entries($inspector, overlay::TYPE_COLUMN), 'selector'));
+        overlay::add($definition, overlay::TYPE_COLUMN, 'auser:email', 1);
+        $definition = registry::make_definition($reportid);
+        $this->assertTrue(overlay::is_configured($definition, overlay::TYPE_COLUMN));
+        $this->assertFalse(overlay::is_configured($definition, overlay::TYPE_FILTER));
+        $this->assertSame(array_merge($defaults, ['auser:email']), array_column(overlay::get_entries($definition, overlay::TYPE_COLUMN), 'selector'));
 
-        overlay::move($inspector, overlay::TYPE_COLUMN, 'auser:email', count($defaults) - 1, 2);
-        overlay::move($inspector, overlay::TYPE_COLUMN, 'auser:fullname', 1, 3);
-        overlay::remove($inspector, overlay::TYPE_COLUMN, 'auser:suspended', 4);
-        overlay::update_entry($inspector, overlay::TYPE_COLUMN, 'auser:email', ['checkcolumn' => false, 'title' => ' Work {$a->title} '], 5);
-        $inspector = registry::make_inspector($reportid);
-        $entries = overlay::get_entries($inspector, overlay::TYPE_COLUMN);
+        overlay::move($definition, overlay::TYPE_COLUMN, 'auser:email', count($defaults) - 1, 2);
+        overlay::move($definition, overlay::TYPE_COLUMN, 'auser:fullname', 1, 3);
+        overlay::remove($definition, overlay::TYPE_COLUMN, 'auser:suspended', 4);
+        overlay::update_entry($definition, overlay::TYPE_COLUMN, 'auser:email', ['checkcolumn' => false, 'title' => ' Work {$a->title} '], 5);
+        $definition = registry::make_definition($reportid);
+        $entries = overlay::get_entries($definition, overlay::TYPE_COLUMN);
         $this->assertSame(
             ['auser:identityfields', 'auser:fullname', 'auser:lastaccess', 'auser:email', 'auser:actions'],
             array_column($entries, 'selector')
@@ -128,13 +128,13 @@ final class overlay_test extends \advanced_testcase {
         $this->assertSame(6, (int)$DB->get_field('tool_mureport_report', 'revision', ['id' => $reportid]));
 
         try {
-            overlay::remove($inspector, overlay::TYPE_COLUMN, 'auser:email', 5);
+            overlay::remove($definition, overlay::TYPE_COLUMN, 'auser:email', 5);
             $this->fail('Exception expected');
         } catch (\core\exception\moodle_exception $e) {
             $this->assertSame('error_reportchanged', $e->errorcode);
         }
         try {
-            overlay::add($inspector, overlay::TYPE_COLUMN, 'auser:email', 6);
+            overlay::add($definition, overlay::TYPE_COLUMN, 'auser:email', 6);
             $this->fail('Exception expected');
         } catch (\core\exception\coding_exception $e) {
             $this->assertStringContainsString('Selector cannot be added', $e->getMessage());
@@ -146,14 +146,14 @@ final class overlay_test extends \advanced_testcase {
         $this->assertSame('Full name', $report->get_column('auser:fullname')->get_title());
         $this->assertSame('Email address', $report->get_column('auser:email')->get_title());
 
-        overlay::add($inspector, overlay::TYPE_FILTER, 'auser:lang', 6);
-        overlay::reset($inspector, 7, overlay::TYPE_FILTER);
-        $this->assertFalse(overlay::is_configured($inspector, overlay::TYPE_FILTER));
-        $this->assertTrue(overlay::is_configured($inspector, overlay::TYPE_COLUMN));
-        overlay::reset($inspector, 8);
-        $inspector = registry::make_inspector($reportid);
-        $this->assertFalse(overlay::is_configured($inspector, overlay::TYPE_COLUMN));
-        $this->assertSame($defaults, array_column(overlay::get_entries($inspector, overlay::TYPE_COLUMN), 'selector'));
+        overlay::add($definition, overlay::TYPE_FILTER, 'auser:lang', 6);
+        overlay::reset($definition, 7, overlay::TYPE_FILTER);
+        $this->assertFalse(overlay::is_configured($definition, overlay::TYPE_FILTER));
+        $this->assertTrue(overlay::is_configured($definition, overlay::TYPE_COLUMN));
+        overlay::reset($definition, 8);
+        $definition = registry::make_definition($reportid);
+        $this->assertFalse(overlay::is_configured($definition, overlay::TYPE_COLUMN));
+        $this->assertSame($defaults, array_column(overlay::get_entries($definition, overlay::TYPE_COLUMN), 'selector'));
     }
 
     public function test_resolve_never_breaks(): void {
@@ -189,23 +189,23 @@ final class overlay_test extends \advanced_testcase {
         $this->setAdminUser();
 
         $reportid = (int)registry::get_system_report(test_fixture_users::class)->id;
-        $inspector = registry::make_inspector($reportid);
-        $this->assertSame([], overlay::get_settings($inspector));
-        $this->assertTrue($inspector->is_export_allowed_by_default());
+        $definition = registry::make_definition($reportid);
+        $this->assertSame([], overlay::get_settings($definition));
+        $this->assertTrue($definition->is_export_allowed_by_default());
         $this->assertTrue(test_fixture_users::make_instance()->is_export_allowed());
         $this->assertNotEmpty(test_fixture_users::make_instance()->export_structure()['exportformats']);
 
-        overlay::set_setting($inspector, 'export', false, 1);
-        $this->assertSame(['export' => false], overlay::get_settings($inspector));
+        overlay::set_setting($definition, 'export', false, 1);
+        $this->assertSame(['export' => false], overlay::get_settings($definition));
         $report = test_fixture_users::make_instance();
         $this->assertFalse($report->is_export_allowed());
         $this->assertSame([], $report->export_structure()['exportformats']);
 
-        overlay::set_setting($inspector, 'export', null, 2);
-        $this->assertSame([], overlay::get_settings($inspector));
-        overlay::set_setting($inspector, 'export', true, 3);
-        overlay::reset($inspector, 4, 'setting');
-        $this->assertSame([], overlay::get_settings($inspector));
+        overlay::set_setting($definition, 'export', null, 2);
+        $this->assertSame([], overlay::get_settings($definition));
+        overlay::set_setting($definition, 'export', true, 3);
+        overlay::reset($definition, 4, 'setting');
+        $this->assertSame([], overlay::get_settings($definition));
 
         $this->assertSame([], overlay::decode_settings('{"export":"no","other":true}'));
         $this->assertSame([], overlay::decode_settings('broken'));
@@ -225,18 +225,18 @@ final class overlay_test extends \advanced_testcase {
         $generator->create_report_filter(['report' => 'Users test report', 'selector' => 'auser:city', 'checkfilter' => '0']);
         $generator->create_report_setting(['report' => 'Users test report', 'name' => 'export', 'value' => '0']);
 
-        $inspector = $generator->get_report_inspector('Users test report');
-        $this->assertSame(['auser:email', 'auser:city'], array_column(overlay::get_entries($inspector, overlay::TYPE_COLUMN), 'selector'));
+        $definition = $generator->get_report_definition('Users test report');
+        $this->assertSame(['auser:email', 'auser:city'], array_column(overlay::get_entries($definition, overlay::TYPE_COLUMN), 'selector'));
         $expected = [['selector' => 'auser:city', 'checkfilter' => false, 'multisearch' => false, 'title' => null, 'preset' => false,
             'presetvalue' => null]];
-        $this->assertSame($expected, overlay::get_entries($inspector, overlay::TYPE_FILTER));
-        $this->assertSame(['export' => false], overlay::get_settings($inspector));
+        $this->assertSame($expected, overlay::get_entries($definition, overlay::TYPE_FILTER));
+        $this->assertSame(['export' => false], overlay::get_settings($definition));
         $this->assertFalse(test_fixture_users::make_instance()->is_export_allowed());
 
         $report = test_fixture_users::make_instance();
         $this->assertSame(['auser:email', 'auser:city'], array_keys($report->get_columns()));
-        $this->assertSame(['checkcolumn', 'checkcell'], overlay::get_selector_flags($inspector, overlay::TYPE_COLUMN, 'auser:email'));
-        $this->assertSame(['showtitle'], overlay::get_selector_flags($inspector, overlay::TYPE_COLUMN, 'auser:actions'));
+        $this->assertSame(['checkcolumn', 'checkcell'], overlay::get_selector_flags($definition, overlay::TYPE_COLUMN, 'auser:email'));
+        $this->assertSame(['showtitle'], overlay::get_selector_flags($definition, overlay::TYPE_COLUMN, 'auser:actions'));
         $generator->create_report_column(['report' => 'Users test report', 'selector' => 'auser:actions', 'showtitle' => '1']);
         $structure = test_fixture_users::make_instance()->export_structure();
         $this->assertSame(['auser:email', 'auser:city', 'auser:actions'], array_column($structure['columns'], 'id'));
@@ -244,7 +244,7 @@ final class overlay_test extends \advanced_testcase {
         $this->assertSame('actions', $structure['columns'][2]['type']);
 
         $generator->create_report_setting(['report' => 'Users test report', 'name' => 'export', 'value' => '']);
-        $this->assertSame([], overlay::get_settings($inspector));
+        $this->assertSame([], overlay::get_settings($definition));
 
         $this->expectException(\core\exception\coding_exception::class);
         $generator->create_report_column(['report' => 'Users test report', 'selector' => 'auser:unknown']);
@@ -256,24 +256,24 @@ final class overlay_test extends \advanced_testcase {
         $this->setAdminUser();
 
         $reportid = (int)registry::get_system_report(test_fixture_users::class)->id;
-        $inspector = registry::make_inspector($reportid);
-        $entries = overlay::get_entries($inspector, overlay::TYPE_FILTER);
+        $definition = registry::make_definition($reportid);
+        $entries = overlay::get_entries($definition, overlay::TYPE_FILTER);
         $suspended = $entries[array_search('auser:suspended', array_column($entries, 'selector'))];
         $this->assertTrue($suspended['preset']);
         $this->assertSame(['value' => 0], $suspended['presetvalue']);
         $this->assertFalse($entries[0]['preset']);
 
-        overlay::add($inspector, overlay::TYPE_FILTER, 'auser:lang', 1);
-        $selectors = array_column(overlay::get_entries($inspector, overlay::TYPE_FILTER), 'selector');
+        overlay::add($definition, overlay::TYPE_FILTER, 'auser:lang', 1);
+        $selectors = array_column(overlay::get_entries($definition, overlay::TYPE_FILTER), 'selector');
         $this->assertSame(array_search('auser:timecreated', $selectors) - 1, array_search('auser:lang', $selectors));
-        $entries = overlay::get_entries($inspector, overlay::TYPE_FILTER);
+        $entries = overlay::get_entries($definition, overlay::TYPE_FILTER);
         $this->assertTrue($entries[array_search('auser:suspended', $selectors)]['preset']);
 
-        overlay::update_entry($inspector, overlay::TYPE_FILTER, 'auser:lang', ['preset' => true, 'presetvalue' => ['value' => 'cs']], 2);
-        overlay::update_entry($inspector, overlay::TYPE_FILTER, 'auser:suspended', ['preset' => false, 'presetvalue' => ['value' => 1]], 3);
-        overlay::update_entry($inspector, overlay::TYPE_FILTER, 'auser:email', ['preset' => true, 'presetvalue' => ['value' => '']], 4);
-        overlay::update_entry($inspector, overlay::TYPE_FILTER, 'auser:city', ['preset' => true], 5);
-        $entries = overlay::get_entries($inspector, overlay::TYPE_FILTER);
+        overlay::update_entry($definition, overlay::TYPE_FILTER, 'auser:lang', ['preset' => true, 'presetvalue' => ['value' => 'cs']], 2);
+        overlay::update_entry($definition, overlay::TYPE_FILTER, 'auser:suspended', ['preset' => false, 'presetvalue' => ['value' => 1]], 3);
+        overlay::update_entry($definition, overlay::TYPE_FILTER, 'auser:email', ['preset' => true, 'presetvalue' => ['value' => '']], 4);
+        overlay::update_entry($definition, overlay::TYPE_FILTER, 'auser:city', ['preset' => true], 5);
+        $entries = overlay::get_entries($definition, overlay::TYPE_FILTER);
         $suspended = $entries[array_search('auser:suspended', $selectors)];
         $this->assertFalse($suspended['preset']);
         $this->assertNull($suspended['presetvalue']);

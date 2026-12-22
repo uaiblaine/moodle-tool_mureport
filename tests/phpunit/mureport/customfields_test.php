@@ -47,10 +47,10 @@ final class customfields_test extends \advanced_testcase {
     /**
      * Returns entity of cohorts with cohort custom fields.
      *
-     * @param bool $inspectmode
+     * @param bool $definitiononly
      * @return entity
      */
-    private function create_entity(bool $inspectmode = false): entity {
+    private function create_entity(bool $definitiononly = false): entity {
         $entity = new class ('cohort') extends entity {
             /** @var customfields|null */
             public ?customfields $customfields = null;
@@ -99,7 +99,7 @@ final class customfields_test extends \advanced_testcase {
                 return $this->customfields ??= new customfields($this, 'core_cohort', 'cohort');
             }
         };
-        $entity->set_inspectmode($inspectmode);
+        $entity->set_definition_only($definitiononly);
         return $entity;
     }
 
@@ -144,11 +144,11 @@ final class customfields_test extends \advanced_testcase {
 
         $this->assertCount(2, $entity->get_selector_columns('allcustomfields'));
         $this->assertCount(2, $entity->get_selector_filters('allcustomfields'));
-        $inspector = $this->create_entity(true);
-        $placeholders = $inspector->get_selector_columns('allcustomfields');
+        $definition = $this->create_entity(true);
+        $placeholders = $definition->get_selector_columns('allcustomfields');
         $this->assertCount(1, $placeholders);
         $this->assertTrue(reset($placeholders)->is_placeholder());
-        $placeholders = $inspector->get_selector_filters('allcustomfields');
+        $placeholders = $definition->get_selector_filters('allcustomfields');
         $this->assertCount(1, $placeholders);
         $this->assertTrue(reset($placeholders)->is_placeholder());
     }
